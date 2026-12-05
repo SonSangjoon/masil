@@ -10,6 +10,7 @@ import {
   UserRoundCheck,
   Workflow,
 } from "lucide-react";
+import { useId } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,14 @@ import type { MasilLanguage as Language } from "@/features/webmcp/types";
 
 import type { DemoSession } from "@/features/experience/session";
 import type { ProviderStatus } from "../model";
+
+function focusStep(panel: HTMLDivElement | null) {
+  panel?.focus({ preventScroll: true });
+}
+
+function revealIfNeeded(row: HTMLDivElement | null) {
+  row?.scrollIntoView({ block: "nearest" });
+}
 
 export function SupportOverlay({
   language,
@@ -46,22 +55,32 @@ export function SupportOverlay({
   const support = session.support;
   const handoff = session.handoff;
   const wide = session.stage === "handoff";
+  const titleId = useId();
 
   return (
-    <div className="masil-support-overlay absolute inset-x-0 bottom-0 top-20 z-50 flex items-end justify-center bg-[#2e241e]/16 p-3 pb-24 backdrop-blur-[4px] sm:items-center sm:p-6 sm:pb-24">
-      <aside
-        className={`masil-support-panel max-h-[calc(100svh-178px)] w-full overflow-y-auto rounded-[1.8rem] border border-white/70 bg-[#fbf9f4]/96 shadow-[0_32px_110px_rgba(40,28,21,0.24)] backdrop-blur-2xl ${
-          wide ? "max-w-[1040px]" : "max-w-[610px]"
+    <div className="masil-support-overlay absolute inset-x-0 bottom-0 top-20 z-50 flex items-center justify-center bg-[#2e241e]/16 p-6">
+      {/* Each step starts at the top. Edits, status changes and resizes keep the current panel. */}
+      <div
+        key={session.stage}
+        ref={focusStep}
+        role="dialog"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={`masil-support-panel max-h-[calc(100svh-128px)] w-full overflow-y-auto overscroll-contain rounded-[1.8rem] border border-white/70 bg-[#fbf9f4]/96 shadow-[0_32px_110px_rgba(40,28,21,0.24)] break-keep [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-[#92503f] ${
+          wide ? "max-w-[1040px]" : "max-w-[808px]"
         }`}
         data-testid={`support-${session.stage}`}
       >
         {session.stage === "private" && support ? (
-          <div className="p-5 sm:p-8">
+          <div className="p-6">
             <PanelEyebrow
               icon={LockKeyhole}
               label={language === "ko" ? "비공개 대화" : "Private conversation"}
             />
-            <h2 className="mt-5 text-2xl font-medium tracking-[-0.045em] sm:text-3xl">
+            <h2
+              id={titleId}
+              className="mt-3 text-3xl font-medium tracking-[-0.045em] text-balance"
+            >
               {language === "ko"
                 ? "이렇게 이해했어요. 맞을까요?"
                 : "Here’s what I understood. Did I get it right?"}
@@ -72,7 +91,7 @@ export function SupportOverlay({
                 : "This note contains only the help you just asked for. Nothing is shared before you confirm it."}
             </p>
 
-            <div className="mt-6 space-y-3">
+            <div className="mt-4 grid grid-cols-2 gap-3">
               <SummaryBlock
                 label={language === "ko" ? "지금 겪는 일" : "What happened"}
                 value={support.summary}
@@ -83,7 +102,7 @@ export function SupportOverlay({
               />
             </div>
 
-            <div className="mt-6 flex flex-col-reverse gap-2 border-t border-black/[0.06] pt-5 sm:flex-row sm:justify-between">
+            <div className="mt-4 flex justify-between gap-2 border-t border-black/[0.06] pt-4">
               <Button
                 type="button"
                 variant="ghost"
@@ -107,18 +126,21 @@ export function SupportOverlay({
         ) : null}
 
         {session.stage === "review" && support ? (
-          <div className="p-5 sm:p-8">
+          <div className="p-6">
             <PanelEyebrow
               icon={ShieldCheck}
               label={language === "ko" ? "당사자 확인" : "Person review"}
             />
-            <h2 className="mt-5 text-2xl font-medium tracking-[-0.045em] sm:text-3xl">
+            <h2
+              id={titleId}
+              className="mt-3 text-3xl font-medium tracking-[-0.045em] text-balance"
+            >
               {language === "ko"
                 ? "보낼 내용과 다음 행동을 하나씩 확인해 주세요."
                 : "Review what will be shared, then confirm the next step."}
             </h2>
 
-            <div className="mt-6 grid gap-3 sm:grid-cols-[0.9fr_1.1fr]">
+            <div className="mt-4 grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-3">
               <div className="rounded-2xl bg-[#1d1a18] p-5 text-[#fbf7f1]">
                 <p className="text-[0.64rem] tracking-[0.13em] text-white/48 uppercase">
                   {language === "ko" ? "현재 가능한 창구" : "Available route"}
@@ -149,7 +171,7 @@ export function SupportOverlay({
                   {language === "ko" ? "보낼 문장" : "What will be shared"}
                 </span>
                 <Textarea
-                  className="mt-3 min-h-28 w-full resize-none rounded-xl border border-black/[0.08] bg-[#fbf9f4] p-3 text-sm leading-6 outline-none transition focus:border-[#b65f49]/40 focus:ring-2 focus:ring-[#b65f49]/12"
+                  className="mt-3 min-h-28 w-full resize-none break-keep rounded-xl border border-black/[0.08] bg-[#fbf9f4] p-3 text-sm leading-6 outline-none transition focus:border-[#b65f49]/40 focus:ring-2 focus:ring-[#b65f49]/12"
                   value={support.minimumDisclosure}
                   onChange={(event) => onUpdateDisclosure(event.target.value)}
                   aria-label={
@@ -166,7 +188,7 @@ export function SupportOverlay({
               </label>
             </div>
 
-            <div className="mt-4 space-y-2.5">
+            <div className="mt-4 grid grid-cols-2 gap-3">
               <ConfirmationRow
                 checked={support.disclosureConfirmed}
                 disabled={support.disclosureConfirmed}
@@ -199,7 +221,10 @@ export function SupportOverlay({
               />
             </div>
 
-            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
+            <div
+              ref={support.actionConfirmed ? revealIfNeeded : undefined}
+              className="mt-4 flex scroll-mb-6 justify-between gap-2"
+            >
               <Button
                 type="button"
                 variant="ghost"
@@ -228,14 +253,17 @@ export function SupportOverlay({
         ) : null}
 
         {session.stage === "handoff" && support && handoff ? (
-          <div className="grid lg:grid-cols-[0.88fr_1.12fr]">
-            <div className="border-b border-black/[0.06] p-5 sm:p-8 lg:border-b-0 lg:border-r">
+          <div className="grid grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)]">
+            <div className="border-r border-black/[0.06] p-6">
               <PanelEyebrow
                 icon={PhoneCall}
                 label={language === "ko" ? "어르신 화면" : "Person view"}
                 tone="green"
               />
-              <h2 className="mt-5 text-2xl font-medium tracking-[-0.045em] sm:text-3xl">
+              <h2
+                id={titleId}
+                className="mt-3 text-3xl font-medium tracking-[-0.045em] text-balance"
+              >
                 {handoff.status === "accepted"
                   ? language === "ko"
                     ? "오늘 첫 전화를 맡을 사람이 정해졌어요."
@@ -304,7 +332,7 @@ export function SupportOverlay({
               </Button>
             </div>
 
-            <div className="bg-[#f0ebe3] p-5 sm:p-8">
+            <div className="bg-[#f0ebe3] p-6">
               <PanelEyebrow
                 icon={UserRoundCheck}
                 label={
@@ -313,7 +341,7 @@ export function SupportOverlay({
               />
               <div className="mt-5 flex items-start justify-between gap-5">
                 <div>
-                  <h3 className="text-xl font-medium tracking-[-0.035em]">
+                  <h3 className="text-xl font-medium tracking-[-0.035em] text-balance">
                     {language === "ko"
                       ? "처음부터 다시 듣지 않아도 되는 작업 카드"
                       : "A work card without starting the story over"}
@@ -358,7 +386,12 @@ export function SupportOverlay({
               </div>
 
               {handoff.status === "accepted" ? (
-                <div className="masil-confirm-ready mt-4 flex items-start gap-3 rounded-2xl bg-[#dfece2] p-4 text-[#285238]">
+                <div
+                  key="accepted"
+                  ref={revealIfNeeded}
+                  role="status"
+                  className="masil-confirm-ready mt-4 flex scroll-mb-6 items-start gap-3 rounded-2xl bg-[#dfece2] p-4 text-[#285238]"
+                >
                   <CheckCircle2
                     aria-hidden="true"
                     className="mt-0.5 size-5 shrink-0"
@@ -382,10 +415,17 @@ export function SupportOverlay({
                     type="button"
                     variant="outline"
                     className="h-11 rounded-full border-black/10 bg-white/45 px-4 shadow-none"
+                    disabled={handoff.status === "needs-info"}
                     onClick={() => onProviderStatus("needs-info")}
                   >
                     <MessageCircle aria-hidden="true" className="size-4" />
-                    {language === "ko" ? "질문 1개 요청" : "Ask one question"}
+                    {handoff.status === "needs-info"
+                      ? language === "ko"
+                        ? "질문 1개 요청됨"
+                        : "Question requested"
+                      : language === "ko"
+                        ? "질문 1개 요청"
+                        : "Ask one question"}
                   </Button>
                   <Button
                     type="button"
@@ -401,7 +441,7 @@ export function SupportOverlay({
             </div>
           </div>
         ) : null}
-      </aside>
+      </div>
     </div>
   );
 }
@@ -463,9 +503,9 @@ function ConfirmationRow({
     <Button
       type="button"
       variant="outline"
-      className={`h-auto w-full justify-start gap-3 rounded-xl p-3.5 text-left transition focus-visible:ring-[#b65f49]/35 disabled:cursor-default ${
+      className={`h-auto w-full justify-start gap-3 rounded-xl p-3.5 text-left whitespace-normal transition focus-visible:ring-[#b65f49]/35 disabled:cursor-default ${
         checked
-          ? "border-emerald-700/15 bg-emerald-50"
+          ? "border-emerald-700/15 bg-emerald-50 disabled:opacity-100"
           : disabled
             ? "border-black/[0.05] bg-black/[0.025] opacity-45"
             : "border-black/[0.08] bg-white/62 hover:border-[#b65f49]/20"

@@ -23,6 +23,7 @@ import {
   type JanggiPieceKind,
 } from "@/features/janggi/model/game";
 import { Button } from "@/components/ui/button";
+import styles from "./janggi-board.module.css";
 
 type Language = "ko" | "en";
 
@@ -50,10 +51,9 @@ function pieceFaceOffset(kind: JanggiPieceKind) {
 
 function pieceHitSize(kind: JanggiPieceKind, boardWidth: number) {
   const small = kind === "soldier" || kind === "sa";
-  const ratio = kind === "king" ? 0.105 : small ? 0.082 : 0.09;
-  const minimum = kind === "king" ? 54 : small ? 44 : 48;
+  const ratio = kind === "king" ? 0.098 : small ? 0.082 : 0.087;
   const maximum = kind === "king" ? 72 : small ? 58 : 64;
-  return Math.min(maximum, Math.max(minimum, boardWidth * ratio));
+  return Math.min(maximum, boardWidth * ratio);
 }
 
 function VgpuJanggiBoard({
@@ -61,6 +61,8 @@ function VgpuJanggiBoard({
   game,
   language,
   moveState,
+  paused,
+  onError,
   onMoveAnimationComplete,
   onPersonMove,
 }: {
@@ -68,6 +70,8 @@ function VgpuJanggiBoard({
   game: JanggiGameState;
   language: Language;
   moveState: JanggiMoveState;
+  paused: boolean;
+  onError: () => void;
   onMoveAnimationComplete?: (moveId: string) => void;
   onPersonMove?: PersonMoveHandler;
 }) {
@@ -80,9 +84,7 @@ function VgpuJanggiBoard({
   const dragRef = useRef<PieceDrag | null>(null);
   const suppressClickRef = useRef(false);
   const [size, setSize] = useState({ width: 640, height: 640 });
-  const [status, setStatus] = useState<"loading" | "ready" | "error">(
-    "loading",
-  );
+  const [ready, setReady] = useState(false);
   const [visualState, setVisualState] = useState<JanggiVisualState>({
     cameraFocus: 0,
     moveProgress: 0,
@@ -97,7 +99,7 @@ function VgpuJanggiBoard({
   const moveAnimating =
     moveState === "moved" && visualState.moveProgress < 0.999;
   const interactionEnabled =
-    status === "ready" &&
+    ready &&
     game.status !== "checkmate" &&
     game.turn === "cho" &&
     !moveAnimating &&
@@ -118,10 +120,10 @@ function VgpuJanggiBoard({
     const board = boardRef.current;
     if (!board) return;
     const update = () => {
-      const rect = board.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        const nextSize = { width: rect.width, height: rect.height };
-        setSize(nextSize);
+      // The activity animates in with a CSS transform. Measure in board
+      // coordinates so a temporary scale doesn't persist in the hit boxes.
+      if (board.clientWidth && board.clientHeight) {
+        setSize({ width: board.clientWidth, height: board.clientHeight });
       }
     };
     const observer = new ResizeObserver(update);
@@ -142,12 +144,12 @@ function VgpuJanggiBoard({
     rendererRef.current = renderer;
     void renderer.ready
       .then(() => {
-        if (!cancelled) setStatus("ready");
+        if (!cancelled) setReady(true);
       })
       .catch((error: unknown) => {
         if (cancelled) return;
-        console.error("MASIL vGPU Janggi scene could not start", error);
-        setStatus("error");
+        console.warn("MASIL vGPU Janggi scene could not start", error);
+        onError();
       });
     return () => {
       cancelled = true;
@@ -161,6 +163,11 @@ function VgpuJanggiBoard({
   useEffect(() => {
     rendererRef.current?.setBoardState(game, moveState, activeMove);
   }, [activeMove, game, moveState]);
+
+  useEffect(() => {
+    rendererRef.current?.setPaused(paused);
+    if (paused) dragRef.current = null;
+  }, [paused]);
 
   useEffect(() => {
     if (moveState !== "moved" || !activeMove) {
@@ -341,22 +348,14 @@ function VgpuJanggiBoard({
       <canvas
         ref={canvasRef}
         className={`pointer-events-none absolute inset-0 block h-full w-full bg-transparent transition-opacity duration-700 ${
-          status === "ready" ? "opacity-100" : "opacity-0"
+          ready ? "opacity-100" : "opacity-0"
         }`}
         aria-hidden="true"
       />
 
-      {status === "loading" ? (
+      {!ready ? (
         <p className="absolute inset-0 grid place-items-center text-sm text-[#756b63]">
           {language === "ko" ? "장기판을 놓는 중…" : "Setting the board…"}
-        </p>
-      ) : null}
-
-      {status === "error" ? (
-        <p className="absolute inset-0 grid place-items-center px-8 text-center text-sm leading-6 text-[#756b63]">
-          {language === "ko"
-            ? "이 브라우저에서는 입체 장기판을 열 수 없어요. WebGPU를 지원하는 브라우저에서 다시 시도해 주세요."
-            : "The 3D board needs a browser with WebGPU support."}
         </p>
       ) : null}
 
@@ -422,7 +421,7 @@ function VgpuJanggiBoard({
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="group/destination absolute z-40 grid size-[clamp(2.7rem,4.7vw,4rem)] place-items-center rounded-full p-0 hover:bg-transparent focus-visible:ring-[#bd684d]/65 focus-visible:ring-offset-2"
+                className="group/destination absolute z-40 grid size-[min(8.7%,4rem)] place-items-center rounded-full p-0 hover:bg-transparent focus-visible:ring-[#bd684d]/65 focus-visible:ring-offset-2"
                 style={{
                   left: `${point.left}%`,
                   top: `${point.top}%`,
@@ -454,6 +453,7 @@ export function JanggiBoard({
   game,
   language,
   moveState,
+  paused,
   onMoveAnimationComplete,
   onPersonMove,
 }: {
@@ -461,6 +461,7 @@ export function JanggiBoard({
   game: JanggiGameState;
   language: Language;
   moveState: JanggiMoveState;
+  paused: boolean;
   onMoveAnimationComplete?: (moveId: string) => void;
   onPersonMove?: PersonMoveHandler;
 }) {
@@ -470,23 +471,48 @@ export function JanggiBoard({
   const movedName = movedPiece
     ? describeJanggiPiece(movedPiece, language)
     : "";
+  const [unavailable, setUnavailable] = useState(false);
+
+  if (unavailable) {
+    return (
+      <div
+        role="status"
+        data-testid="janggi-vgpu-board"
+        data-janggi-turn={game.turn}
+        className="mx-auto flex h-full max-w-xl flex-col items-center justify-center gap-4 px-6 text-center"
+      >
+        <h2 className="masil-balance text-3xl font-medium tracking-tight">
+          {language === "ko"
+            ? "입체 장기판을 열 수 없어요."
+            : "Couldn’t open the 3D board."}
+        </h2>
+        <p className="masil-balance text-base leading-7 text-[#716963]">
+          {language === "ko"
+            ? "WebGPU를 지원하는 브라우저에서 다시 시도해 주세요."
+            : "Please try again in a browser that supports WebGPU."}
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <div className="relative h-full min-h-0 overflow-hidden bg-transparent px-4 pb-5 pt-[5.25rem] sm:px-8 sm:pb-6 sm:pt-[5.75rem] lg:px-10 lg:pb-8 lg:pt-8">
-      <div className="mx-auto grid h-full min-h-0 max-w-[86rem] grid-rows-[minmax(0,1fr)_auto] content-center items-center gap-2 sm:gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(15rem,18rem)] lg:grid-rows-1 lg:gap-8 xl:gap-12">
-        <div className="relative mx-auto w-[min(88vw,calc(100svh-18rem),50rem)] max-w-full lg:w-[min(78vh,58vw,54rem)]">
+    <div className={`${styles.layout} h-full py-8`}>
+      <div className={`${styles.grid} mx-auto grid h-full grid-rows-2 items-center gap-x-8 xl:gap-x-12`}>
+        <div className="row-span-2 mx-auto w-[min(100cqh,54rem)] max-w-full">
           <VgpuJanggiBoard
             activeMove={activeMove}
             game={game}
             language={language}
             moveState={moveState}
+            paused={paused}
+            onError={() => setUnavailable(true)}
             onMoveAnimationComplete={onMoveAnimationComplete}
             onPersonMove={onPersonMove}
           />
         </div>
 
-        <aside className="relative z-10 mx-auto w-full max-w-[26rem] pb-1 text-center lg:mx-0 lg:max-w-[18rem] lg:pb-0 lg:text-left">
-          <h2 className="masil-balance whitespace-nowrap text-[clamp(1.45rem,2.8vw,2.55rem)] leading-[1.08] font-medium tracking-[-0.06em] text-[#1d1a18]">
+        <aside className="col-start-2 row-start-2 self-start text-center">
+          <h2 className="masil-balance text-[clamp(1.45rem,2.8vw,2.55rem)] leading-[1.16] font-medium tracking-[-0.06em] text-[#1d1a18]">
             {moveState === "moved" && movedName
               ? language === "ko"
                 ? `${movedName}, 이렇게 두었어요.`
@@ -499,7 +525,7 @@ export function JanggiBoard({
                   ? "수를 말씀해 주세요."
                   : "Tell me your move."}
           </h2>
-          <p className="mt-2 text-xs tracking-[-0.015em] text-[#716963] sm:text-sm lg:mt-4 lg:text-base">
+          <p className="mt-4 text-base tracking-[-0.015em] text-[#716963]">
             {language === "ko"
               ? game.turn === "cho"
                 ? "어르신 차례"

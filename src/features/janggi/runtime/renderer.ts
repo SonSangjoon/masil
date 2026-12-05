@@ -25,6 +25,7 @@ import { janggiMoveTravel } from "./motion";
 
 type JanggiRenderer = {
   ready: Promise<void>;
+  setPaused: (value: boolean) => void;
   setBoardState: (
     game: JanggiGameState,
     state: JanggiMoveState,
@@ -192,6 +193,7 @@ export function createJanggiRenderer({
   let visibilityObserver: IntersectionObserver | undefined;
   let frameId = 0;
   let visible = true;
+  let paused = false;
   let game = initialGame;
   let moveState: JanggiMoveState = "idle";
   let activeMove: JanggiMove | null = initialGame.lastMove;
@@ -265,16 +267,6 @@ export function createJanggiRenderer({
         easeInOut(elapsed / 0.55),
       );
     }
-
-    if (
-      onVisualState &&
-      (Math.abs(cameraFocus - lastReportedCameraFocus) > 0.002 ||
-        Math.abs(moveProgress - lastReportedMoveProgress) > 0.002)
-    ) {
-      lastReportedCameraFocus = cameraFocus;
-      lastReportedMoveProgress = moveProgress;
-      onVisualState({ cameraFocus, moveProgress });
-    }
   };
 
   const resize = () => {
@@ -290,9 +282,14 @@ export function createJanggiRenderer({
     scene.resize(nextSize);
   };
 
+  // Let a committed move reach its last rendered frame even if the window
+  // shrinks behind the desktop notice. Otherwise the confirmation times out.
+  const needsFrame = () =>
+    (visible && !paused) || (moveState === "moved" && moveProgress < 1);
+
   const render = (time: number) => {
     frameId = 0;
-    if (disposed || !gpu || !output || !scene || !present || !visible) return;
+    if (disposed || !gpu || !output || !scene || !present || !needsFrame()) return;
     visualStateFor(time);
     const camera = cameraFor(
       output.size[0] / Math.max(output.size[1], 1),
@@ -368,7 +365,17 @@ export function createJanggiRenderer({
         (pass) => pass.draw(currentPresent),
       );
     });
-    frameId = requestAnimationFrame(render);
+    if (
+      onVisualState &&
+      (Math.abs(cameraFocus - lastReportedCameraFocus) > 0.002 ||
+        Math.abs(moveProgress - lastReportedMoveProgress) > 0.002 ||
+        (moveProgress === 1 && lastReportedMoveProgress !== 1))
+    ) {
+      lastReportedCameraFocus = cameraFocus;
+      lastReportedMoveProgress = moveProgress;
+      onVisualState({ cameraFocus, moveProgress });
+    }
+    if (needsFrame()) frameId = requestAnimationFrame(render);
   };
 
   let boardBaseDrawRef: ReturnType<typeof draw> | undefined;
@@ -377,7 +384,12 @@ export function createJanggiRenderer({
   let pieceRingsDrawRef: ReturnType<typeof draw> | undefined;
 
   const startAnimation = () => {
-    if (!frameId && visible && !disposed) frameId = requestAnimationFrame(render);
+    if (!frameId && needsFrame() && !disposed) frameId = requestAnimationFrame(render);
+  };
+
+  const setPaused = (value: boolean) => {
+    paused = value;
+    startAnimation();
   };
 
   const stopAnimation = () => {
@@ -485,8 +497,7 @@ export function createJanggiRenderer({
     resizeObserver.observe(canvas);
     visibilityObserver = new IntersectionObserver(([entry]) => {
       visible = entry?.isIntersecting ?? false;
-      if (visible) startAnimation();
-      else stopAnimation();
+      startAnimation();
     });
     visibilityObserver.observe(canvas);
     resize();
@@ -532,5 +543,5 @@ export function createJanggiRenderer({
     gpu?.dispose();
   };
 
-  return { ready, setBoardState, dispose };
+  return { ready, setBoardState, setPaused, dispose };
 }

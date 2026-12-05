@@ -15,7 +15,12 @@ import type {
 } from "@/features/webmcp/types";
 import { useMasilWebMcpProvider } from "@/features/webmcp/use-masil-webmcp-provider";
 
-import { ACTIVITY_CAPTIONS, localizeSessionState } from "./localization";
+import {
+  ACTIVITY_CAPTIONS,
+  localizeSessionState,
+  readStoredLanguage,
+  storeLanguage,
+} from "./localization";
 import {
   INITIAL_SESSION,
   validActions,
@@ -30,25 +35,6 @@ import {
   type ExperienceTools,
   useToolExecutor,
 } from "./tool-handlers";
-
-const LANGUAGE_STORAGE_KEY = "masil.language";
-
-function readStoredLanguage(): Language | null {
-  try {
-    const value = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    return value === "ko" || value === "en" ? value : null;
-  } catch {
-    return null;
-  }
-}
-
-function storeLanguage(language: Language): void {
-  try {
-    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
-  } catch {
-    // Language switching still works when storage is unavailable.
-  }
-}
 
 export function useExperience() {
   const [language, setLanguage] = useState<Language>("ko");

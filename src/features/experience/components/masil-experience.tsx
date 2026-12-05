@@ -24,6 +24,7 @@ import {
 } from "@/features/webmcp/discovery";
 
 import { localizeSystemCaption } from "../localization";
+import { MIN_DESKTOP_HEIGHT } from "../desktop-support";
 import { useExperience } from "../use-experience";
 import {
   ActivityWorld,
@@ -32,8 +33,10 @@ import {
 } from "./activity-screens";
 import { SupportOverlay } from "@/features/support-demo/components/support-overlay";
 import { EventLogDrawer, MasilHeaderControls } from "./webmcp-panel";
+import { useDesktopSuspended } from "./desktop-boundary";
 
 export function MasilExperience() {
+  const suspended = useDesktopSuspended();
   const {
     session,
     language,
@@ -205,24 +208,32 @@ export function MasilExperience() {
         ) : (
           <section
             className="masil-world-enter relative z-10 h-[100svh] pt-20"
+            style={{ minHeight: MIN_DESKTOP_HEIGHT }}
             data-testid={`stage-${session.stage}`}
           >
-            <ActivityWorld
-              activity={session.activity ?? "calligraphy"}
-              calligraphyCanvasRef={calligraphyCanvasRef}
-              cameraRequest={cameraRequest}
-              characterRequest={characterRequest}
-              language={language}
-              session={session}
-              onCharacterChoice={chooseCharacter}
-              onCalligraphyWritingStateChange={setCalligraphyWritingActive}
-              onCameraStateChange={handleCameraStateChange}
-              onClearCalligraphy={() => void clearCalligraphyFromCanvas()}
-              onJanggiMoveAnimationComplete={completeJanggiAnimation}
-              onJanggiPersonMove={moveJanggiByPersonGesture}
-              onRequestCamera={requestCameraFromCanvas}
-              onStopCamera={() => void stopCameraFromCanvas()}
-            />
+            {/* Keep the board or canvas mounted and sized during support. */}
+            <div
+              className="contents inert:invisible"
+              inert={session.stage !== "activity"}
+            >
+              <ActivityWorld
+                paused={suspended || session.stage !== "activity"}
+                activity={session.activity ?? "calligraphy"}
+                calligraphyCanvasRef={calligraphyCanvasRef}
+                cameraRequest={cameraRequest}
+                characterRequest={characterRequest}
+                language={language}
+                session={session}
+                onCharacterChoice={chooseCharacter}
+                onCalligraphyWritingStateChange={setCalligraphyWritingActive}
+                onCameraStateChange={handleCameraStateChange}
+                onClearCalligraphy={() => void clearCalligraphyFromCanvas()}
+                onJanggiMoveAnimationComplete={completeJanggiAnimation}
+                onJanggiPersonMove={moveJanggiByPersonGesture}
+                onRequestCamera={requestCameraFromCanvas}
+                onStopCamera={() => void stopCameraFromCanvas()}
+              />
+            </div>
 
             {session.stage === "activity" &&
             session.activity !== "janggi" &&
@@ -258,13 +269,14 @@ export function MasilExperience() {
         <EventLogDrawer
           invocations={invocations}
           language={language}
-          onClose={() =>
+          onClose={() => {
+            if (suspended) return;
             void executeTool(
               "masil_set_webmcp_panel",
               { open: false, tab: logsTab },
               "person",
-            )
-          }
+            );
+          }}
           onBackToOverview={() => setWebMcpDrawerView("overview")}
           onOpenConnectionGuide={() => setWebMcpDrawerView("connection")}
           onOpenActivity={(activity) => {

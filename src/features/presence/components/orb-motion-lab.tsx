@@ -4,6 +4,9 @@ import { ArrowLeft, Pause, Play, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { useDesktopSuspended } from "@/features/experience/components/desktop-boundary";
+import { readStoredLanguage } from "@/features/experience/localization";
+
 import {
   GlassOrbScene,
   type OrbForm,
@@ -273,6 +276,7 @@ const MOTION_SAMPLE_COPY_EN: Record<MotionSample["id"], MotionSampleCopy> = {
 };
 
 export function OrbMotionLab() {
+  const suspended = useDesktopSuspended();
   const [language, setLanguage] = useState<LabLanguage>("ko");
   const [activeIndex, setActiveIndex] = useState(0);
   const [autoAdvance, setAutoAdvance] = useState(true);
@@ -285,14 +289,8 @@ export function OrbMotionLab() {
     language === "ko" ? activeSample : MOTION_SAMPLE_COPY_EN[activeSample.id];
 
   useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem("masil.language");
-      if (stored === "ko" || stored === "en") {
-        queueMicrotask(() => setLanguage(stored));
-      }
-    } catch {
-      // The lab remains usable in Korean when storage is unavailable.
-    }
+    const stored = readStoredLanguage();
+    if (stored) queueMicrotask(() => setLanguage(stored));
   }, []);
 
   useEffect(() => {
@@ -302,13 +300,13 @@ export function OrbMotionLab() {
   }, [language]);
 
   useEffect(() => {
-    if (!autoAdvance) return;
+    if (suspended || !autoAdvance) return;
     const timer = window.setTimeout(() => {
       setActiveIndex((current) => (current + 1) % MOTION_SAMPLES.length);
       setReplayVersion((current) => current + 1);
     }, activeSample.durationMs);
     return () => window.clearTimeout(timer);
-  }, [activeSample.durationMs, activeIndex, autoAdvance]);
+  }, [activeSample.durationMs, activeIndex, autoAdvance, suspended]);
 
   useEffect(() => {
     let frame = 0;
@@ -403,7 +401,7 @@ export function OrbMotionLab() {
   };
 
   return (
-    <main className="masil-shell relative min-h-[100svh] overflow-x-hidden bg-[#f7f4ed] text-[#171513]">
+    <main className="masil-shell relative flex min-h-[100svh] flex-col overflow-x-hidden bg-[#f7f4ed] text-[#171513]">
       <GlassOrbScene
         calligraphyWriting={activeSample.calligraphyWriting}
         connected
@@ -435,27 +433,27 @@ export function OrbMotionLab() {
         </p>
       </header>
 
-      <section className="relative z-[110] mx-auto flex min-h-[calc(100svh-76px)] max-w-[1120px] flex-col justify-end px-5 pb-7 sm:px-8 sm:pb-9 lg:px-10">
-        <div className="mx-auto mb-7 w-full max-w-[660px] text-center sm:mb-9">
-          <p className="mb-3 text-[0.68rem] font-semibold tracking-[0.24em] text-[#b65f49]">
+      <section className="relative z-[110] order-2 mx-auto mt-auto w-full max-w-[1120px] px-5 pt-4 pb-[clamp(1rem,calc(10svh-3rem),2.25rem)] sm:px-8 lg:px-10">
+        <div className="mx-auto mb-[clamp(1rem,calc(10svh-3rem),2.25rem)] w-full max-w-[820px] text-center">
+          <p className="mb-2 text-[0.68rem] font-semibold tracking-[0.24em] text-[#b65f49]">
             {activeCopy.group} · {activeSample.index} / {MOTION_SAMPLES.length}
           </p>
-          <h1 className="masil-balance text-[clamp(1.65rem,4vw,2.65rem)] font-medium tracking-[-0.045em]">
+          <h1 className="masil-balance text-[clamp(1.65rem,min(4vw,5svh),2.65rem)] leading-[1.2] font-medium tracking-[-0.045em]">
             {activeCopy.title}
           </h1>
-          <p className="masil-balance mx-auto mt-3 max-w-[560px] text-[0.88rem] leading-6 text-[#716963] sm:text-[0.94rem] sm:leading-7">
+          <p className="masil-balance mx-auto mt-2 text-[0.88rem] leading-6 text-[#716963] sm:text-[0.94rem]">
             {activeCopy.description}
           </p>
         </div>
 
         <div className="rounded-[1.5rem] border border-black/[0.055] bg-white/45 p-2.5 shadow-[0_22px_70px_rgb(95_55_39_/_0.07)] backdrop-blur-xl sm:rounded-[1.75rem] sm:p-3">
-          <div className="flex items-center justify-between gap-3 px-2 pb-2.5 sm:px-3 sm:pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-2 pb-2.5 sm:px-3 sm:pb-3">
             <p className="text-[0.67rem] font-medium tracking-[0.08em] text-[#716963]">
               {language === "ko"
                 ? "동작은 확대 · 화면 전환은 실제 비율"
                 : "Motion enlarged · transitions shown at actual scale"}
             </p>
-            <div className="flex items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setAutoAdvance((current) => !current)}

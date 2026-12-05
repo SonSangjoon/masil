@@ -5,6 +5,25 @@ import type {
 } from "@/features/experience/session";
 import type { MasilLanguage } from "@/features/webmcp/types";
 
+const LANGUAGE_STORAGE_KEY = "masil.language";
+
+export function readStoredLanguage(): MasilLanguage | null {
+  try {
+    const value = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    return value === "ko" || value === "en" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+export function storeLanguage(language: MasilLanguage): void {
+  try {
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+  } catch {
+    // Language switching still works when storage is unavailable.
+  }
+}
+
 export const ACTIVITY_CAPTIONS = {
   calligraphy: { ko: "어떤 글자를 써볼까요?", en: "What shall we write?" },
   janggi: {

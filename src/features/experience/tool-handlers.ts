@@ -13,6 +13,11 @@ import type {
   MasilWebMcpToolResult,
 } from "@/features/webmcp/types";
 import { stagePresence, type DemoSession } from "./session";
+import {
+  getDesktopRestriction,
+  MIN_DESKTOP_HEIGHT,
+  MIN_DESKTOP_WIDTH,
+} from "./desktop-support";
 
 // Each activity may update its own fields plus the shared caption and revision.
 type SessionPatch<Fields extends keyof DemoSession> = {
@@ -65,6 +70,17 @@ const READ_ONLY_TOOLS = new Set(
   ),
 );
 
+function requireVisibleActivity(name: MasilToolName) {
+  if (READ_ONLY_TOOLS.has(name) || name === "masil_stop_calligraphy_camera") {
+    return;
+  }
+  if (getDesktopRestriction()) {
+    throw new Error(
+      `DESKTOP_REQUIRED: Enlarge the desktop browser window to at least ${MIN_DESKTOP_WIDTH} × ${MIN_DESKTOP_HEIGHT} CSS pixels before continuing.`,
+    );
+  }
+}
+
 export function useToolExecutor(
   handlers: ExperienceTools,
   sessionRef: RefObject<DemoSession>,
@@ -73,6 +89,7 @@ export function useToolExecutor(
 ) {
   const executeSemanticTool = useCallback<MasilWebMcpAdapter["execute"]>(
     async (name, input, source) => {
+      if (source === "webmcp") requireVisibleActivity(name);
       try {
         if (
           source === "webmcp" &&
@@ -83,6 +100,7 @@ export function useToolExecutor(
           await sleep(220);
           setPresence("creating");
           await sleep(220);
+          requireVisibleActivity(name);
         }
 
         if (!Object.hasOwn(handlers, name)) {

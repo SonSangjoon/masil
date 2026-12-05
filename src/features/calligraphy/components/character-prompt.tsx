@@ -73,9 +73,9 @@ export function CalligraphyCharacterPrompt({
   onChoose: (choice: CharacterChoice) => void;
 }) {
   return (
-    <div className="relative grid h-full min-h-[calc(100svh-76px)] place-items-center overflow-hidden bg-transparent px-5 pb-10 text-center sm:px-8">
-      <div className="masil-copy-enter relative z-10 mt-[4.5rem] flex w-full max-w-5xl flex-col items-center sm:mt-[5.25rem]">
-        <p className="masil-balance max-w-none whitespace-nowrap text-[clamp(1.2rem,2.5vw,1.7rem)] leading-[1.3] font-medium tracking-[-0.04em] text-[#5f5751]">
+    <div className="absolute inset-x-8 top-[var(--masil-choice-anchor)] text-center">
+      <div className="masil-copy-enter mx-auto flex w-full max-w-5xl flex-col items-center">
+        <p className="max-w-full text-[clamp(1.2rem,2.5vw,1.7rem)] leading-[1.3] font-medium tracking-[-0.04em] text-balance wrap-anywhere text-[#5f5751]">
           {localizeSystemCaption(request.question, language)}
         </p>
 
@@ -148,7 +148,7 @@ function CalligraphyRequestProjection({ language }: { language: Language }) {
 
   return (
     <div
-      className={`mt-11 inline-flex min-h-[5.25rem] w-[calc(100vw-2rem)] items-center justify-center gap-3 rounded-[1.75rem] border border-black/[0.055] bg-white/64 px-4 py-3 text-[#2b2724] shadow-[0_18px_52px_rgba(76,52,39,0.1)] backdrop-blur-md sm:mt-14 sm:rounded-full sm:px-5 ${language === "ko" ? "sm:max-w-[44rem]" : "sm:max-w-[40rem]"}`}
+      className="mt-[clamp(1.5rem,6svh,3.5rem)] inline-flex min-h-[5.25rem] w-full max-w-[44rem] items-center justify-center gap-3 rounded-full border border-black/[0.055] bg-white/64 px-5 py-3 text-[#2b2724] shadow-[0_18px_52px_rgba(76,52,39,0.1)] backdrop-blur-md"
       role="heading"
       aria-level={1}
       aria-label={announcement}
@@ -183,7 +183,7 @@ function CalligraphyRequestProjection({ language }: { language: Language }) {
           testId="calligraphy-prompt-style"
           toneClassName="text-[#433e3a]"
           value={style}
-          widthClassName="w-[8.75rem] sm:w-[10.5rem]"
+          widthClassName={language === "ko" ? "w-[10.5rem]" : "w-[12em]"}
         />
         {language === "ko" ? (
           <span className="shrink-0 whitespace-nowrap text-[#5f5751]">
