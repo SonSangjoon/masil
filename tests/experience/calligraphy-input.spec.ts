@@ -7,9 +7,9 @@ import {
   waitForRegisteredTools,
 } from "../webmcp/host";
 
-test("the direct brush remains available with an alpha-shaped reference mask", async ({
-  page,
-}) => {
+test("the direct brush remains available with an alpha-shaped reference mask", {
+  tag: "@webgpu",
+}, async ({ page }) => {
   await installWebMcpTestHost(page);
   await page.goto("/");
   await waitForRegisteredTools(page);

@@ -8,6 +8,8 @@ export default defineConfig([
   globalIgnores([
     ".next/**",
     "evals/.raw/**",
+    // Historical WebMCP code is retained as evidence beside each benchmark.
+    "evals/iterations/**",
     "out/**",
     "build/**",
     "playwright-report/**",

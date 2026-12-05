@@ -130,9 +130,33 @@ test("every tool has a deterministic rejection or permission boundary", async ({
   }
 });
 
-test("all 20 tools execute across one person-controlled end-to-end session", async ({
-  page,
-}) => {
+test("going home cancels the wait for a Janggi move", async ({ page }) => {
+  // Finish before the provider's 45-second timeout to distinguish cancellation.
+  test.setTimeout(30_000);
+  await openProvider(page);
+  await executeBrowserTool(page, "masil_open_activity", { activity: "janggi" });
+  await startPendingTool(page, "masil_wait_for_person_janggi_move");
+  const readState = async () =>
+    (await executeBrowserTool(page, "masil_get_session_state")).structuredContent;
+  await expect.poll(readState).toMatchObject({ presence: "awaiting" });
+
+  await executeBrowserTool(page, "masil_go_home", { personConfirmed: true });
+  const cancelled = await awaitPendingTool(page);
+  expect(cancelled?.structuredContent).toMatchObject({
+    timedOutOrCancelled: true,
+    idleAgentWasNotWoken: true,
+  });
+  await expect.poll(readState).toMatchObject({
+    stage: "home",
+    activity: null,
+    presence: "ready",
+  });
+  await expect(page.getByTestId("janggi-vgpu-board")).toBeHidden();
+});
+
+test("all 20 tools execute across one person-controlled end-to-end session", {
+  tag: "@webgpu",
+}, async ({ page }) => {
   test.setTimeout(60_000);
   await openProvider(page);
   const succeeded = new Set<string>();
@@ -154,6 +178,7 @@ test("all 20 tools execute across one person-controlled end-to-end session", asy
     caption: "말씀을 듣고 있어요.",
   });
 
+  const referenceImageUrl = await createReferenceDataUrl(page, "valid");
   await startPendingTool(page, "masil_open_activity", {
     activity: "calligraphy",
     question: "어떤 글자를 써볼까요?",
@@ -161,10 +186,9 @@ test("all 20 tools execute across one person-controlled end-to-end session", asy
   await expect
     .poll(async () => {
       const state = await executeBrowserTool(page, "masil_get_session_state");
-      return state.structuredContent?.activity;
+      return state.structuredContent;
     })
-    .toBe("calligraphy");
-  const referenceImageUrl = await createReferenceDataUrl(page, "valid");
+    .toMatchObject({ activity: "calligraphy", presence: "awaiting" });
   await run("masil_set_calligraphy_reference", {
     character: "福",
     referenceImageUrl,
@@ -227,6 +251,7 @@ test("all 20 tools execute across one person-controlled end-to-end session", asy
     spokenMove: "Agent 응수",
     personConfirmed: false,
   });
+  const beforeSupport = (await run("masil_get_janggi_state")).structuredContent;
 
   await run("masil_open_support_note", {
     personExplicitlyAsked: true,
@@ -244,8 +269,18 @@ test("all 20 tools execute across one person-controlled end-to-end session", asy
   await run("masil_create_local_handoff", {
     seenRevision: confirmed.structuredContent?.revision,
   });
-  await run("masil_get_handoff_status");
+  await page.getByTestId("provider-accept").click();
+  const status = await run("masil_get_handoff_status");
+  expect(status.structuredContent?.handoff).toMatchObject({ status: "accepted" });
   await run("masil_return_to_activity");
+  await expect(page.getByTestId("janggi-vgpu-board")).toBeVisible();
+  const resumed = await run("masil_get_janggi_state");
+  expect(resumed.structuredContent).toMatchObject({
+    moveNumber: beforeSupport?.moveNumber,
+    lastMove: beforeSupport?.lastMove,
+    turn: beforeSupport?.turn,
+    pieces: beforeSupport?.pieces,
+  });
 
   expect([...succeeded].sort()).toEqual(
     [

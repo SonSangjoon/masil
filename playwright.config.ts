@@ -2,9 +2,11 @@ import { defineConfig, devices } from "@playwright/test";
 
 const port = Number(process.env.MASIL_TEST_PORT ?? 4195);
 const baseURL = process.env.MASIL_TEST_BASE_URL ?? `http://127.0.0.1:${port}`;
+const serverScript = process.env.MASIL_TEST_PRODUCTION === "1" ? "start" : "dev";
 
 export default defineConfig({
-  testDir: "./tests/webmcp",
+  testDir: "./tests",
+  testMatch: ["**/webmcp/**/*.spec.ts", "**/evals/**/*.spec.ts"],
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
@@ -27,7 +29,7 @@ export default defineConfig({
   webServer: process.env.MASIL_TEST_BASE_URL
     ? undefined
     : {
-        command: `npm run dev -- --hostname 127.0.0.1 --port ${port}`,
+        command: `npm run ${serverScript} -- --hostname 127.0.0.1 --port ${port}`,
         url: baseURL,
         // Never silently test another MASIL worktree that happens to own this port.
         reuseExistingServer: false,
