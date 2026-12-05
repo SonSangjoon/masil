@@ -123,6 +123,7 @@ after each operation. The application uses Next.js, React, and TypeScript; WebGP
 ## Documentation
 
 - [Documentation guide](docs/README.md) — choose the right document by question
+- [Code walkthrough](docs/ARCHITECTURE.md) — trace a board move from the person or Agent through validation, rendering, and the tool response
 - [Product definition](docs/PRODUCT.md) — audience, capability, principles, and non-goals
 - [Creative service design](docs/SERVICE-DESIGN.md) — calligraphy and Janggi journeys
 - [WebMCP design](docs/WEBMCP.md) — tools, state, validation, and bidirectional interaction
@@ -141,18 +142,26 @@ current feature; its requirements are isolated in [Long-term vision](docs/VISION
 MASIL uses Node.js 24, npm, Next.js App Router, TypeScript, and ESLint.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Open the local URL in an Agent host with WebMCP support. Before opening a pull request, run the
-same checks used by CI:
+Open the local URL in an Agent host with WebMCP support. To reproduce the
+[CI checks](.github/workflows/ci.yml), stop the development server and run the following commands.
 
 ```bash
 npm run lint
 npm run typecheck
+npm run eval:webmcp:verify
 npm run build
+npx playwright install --no-shell chromium
+MASIL_TEST_PRODUCTION=1 npm run test:webmcp -- --grep-invert @webgpu
+MASIL_TEST_PRODUCTION=1 npm run test:experience -- --grep-invert @webgpu
 ```
+
+On Linux, add `--with-deps` to the Chromium install command if browser dependencies are missing.
+On a machine with WebGPU, omit `-- --grep-invert @webgpu` from both test commands to include
+the rendering tests.
 
 Deployment uses Vercel's Git integration. Pull requests create Preview deployments, and `main`
 deploys to [masil-webmcp.vercel.app](https://masil-webmcp.vercel.app). No Vercel deployment token

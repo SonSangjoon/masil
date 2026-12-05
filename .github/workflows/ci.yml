@@ -17,7 +17,7 @@ jobs:
   validate:
     name: Lint, typecheck, and build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
 
     steps:
       - name: Check out repository
@@ -38,5 +38,20 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Verify archived evaluation evidence
+        run: npm run eval:webmcp:verify
+
       - name: Build
         run: npm run build
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps --no-shell chromium
+
+      # Hosted Linux runners may lack a WebGPU adapter. Both local suites
+      # include the tagged rendering tests by default.
+      - name: Test WebMCP, evaluation helpers, and user flows
+        env:
+          MASIL_TEST_PRODUCTION: "1"
+        run: |
+          npm run test:webmcp -- --grep-invert @webgpu
+          npm run test:experience -- --grep-invert @webgpu

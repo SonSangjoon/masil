@@ -13,6 +13,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test:webmcp": "playwright test",
     "test:webmcp:contract": "playwright test contract.spec.ts",
+    "test:experience": "playwright test --config=playwright.experience.config.ts",
     "eval:webmcp:canary": "tsx evals/runner/run-agent-eval.ts --mode canary",
     "eval:webmcp:pilot": "tsx evals/runner/run-agent-eval.ts --mode pilot",
     "eval:webmcp:official": "tsx evals/runner/run-agent-eval.ts --mode official",

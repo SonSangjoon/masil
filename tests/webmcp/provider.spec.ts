@@ -52,18 +52,19 @@ async function startPendingCalligraphy(page: Page) {
   await expect
     .poll(async () => {
       const result = await executeBrowserTool(page, "masil_get_session_state");
-      return result.structuredContent?.activity;
+      return result.structuredContent;
     })
-    .toBe("calligraphy");
+    .toMatchObject({ activity: "calligraphy", presence: "awaiting" });
 }
 
 async function awaitPendingCalligraphy(page: Page) {
-  await page.evaluate(async () => {
+  return page.evaluate(async () => {
     const target = window as typeof window & {
       __MASIL_PENDING_CALLIGRAPHY__?: Promise<unknown>;
     };
-    await target.__MASIL_PENDING_CALLIGRAPHY__;
+    const result = await target.__MASIL_PENDING_CALLIGRAPHY__;
     delete target.__MASIL_PENDING_CALLIGRAPHY__;
+    return result;
   });
 }
 
@@ -200,7 +201,15 @@ test("language, panels, activity transitions, and home use semantic tools", asyn
     character: "福",
     referenceImageUrl,
   });
-  await awaitPendingCalligraphy(page);
+  const opened = await awaitPendingCalligraphy(page);
+  expect(opened).toMatchObject({
+    structuredContent: {
+      selectedCharacter: { character: "福" },
+      selectionSource: "agent-reference",
+      userGestureReceived: false,
+      cameraPermissionRequestedFromGesture: false,
+    },
+  });
   const calligraphyState = await executeBrowserTool(
     page,
     "masil_get_session_state",
@@ -331,13 +340,42 @@ test("camera, destructive actions, and support handoff preserve person gates", a
     executeBrowserTool(page, "masil_create_local_handoff", { seenRevision: 0 }),
   ).rejects.toThrow(/TWO_CONFIRMATIONS_REQUIRED/);
 
-  await page.getByRole("button", { name: "이 문장만 보여줘도 괜찮아요" }).click();
-  await page
-    .getByRole("button", { name: "로컬 담당자 작업 카드를 만들어 주세요" })
-    .click();
+  const confirmDisclosure = page.getByRole("button", {
+    name: "이 문장만 보여줘도 괜찮아요",
+  });
+  const confirmAction = page.getByRole("button", {
+    name: "로컬 담당자 작업 카드를 만들어 주세요",
+  });
+  const createHandoff = page.getByTestId("create-handoff");
+  await confirmDisclosure.click();
+  await confirmAction.click();
+  await expect(createHandoff).toBeEnabled();
+  const confirmed = await executeBrowserTool(page, "masil_get_session_state");
 
+  const editedDisclosure = "반찬 배달 담당 창구의 전화번호를 알려주세요.";
+  await page.getByRole("textbox", { name: "공개할 문장 수정" }).fill(editedDisclosure);
+  await expect(createHandoff).toBeDisabled();
+  const edited = await executeBrowserTool(page, "masil_get_session_state");
+  expect(edited.structuredContent?.revision).toBeGreaterThan(
+    Number(confirmed.structuredContent?.revision),
+  );
+  expect(edited.structuredContent?.support).toMatchObject({
+    minimumDisclosure: editedDisclosure,
+    disclosureConfirmed: false,
+    actionConfirmed: false,
+  });
   await expect(
-    executeBrowserTool(page, "masil_create_local_handoff", { seenRevision: 0 }),
+    executeBrowserTool(page, "masil_create_local_handoff", {
+      seenRevision: edited.structuredContent?.revision,
+    }),
+  ).rejects.toThrow(/TWO_CONFIRMATIONS_REQUIRED/);
+
+  await confirmDisclosure.click();
+  await confirmAction.click();
+  await expect(
+    executeBrowserTool(page, "masil_create_local_handoff", {
+      seenRevision: confirmed.structuredContent?.revision,
+    }),
   ).rejects.toThrow(/STALE_REVISION/);
 
   const state = await executeBrowserTool(page, "masil_get_session_state");
@@ -352,9 +390,9 @@ test("camera, destructive actions, and support handoff preserve person gates", a
   });
 });
 
-test("Janggi requires live state and validates a visible person move", async ({
-  page,
-}) => {
+test("Janggi requires live state and validates a visible person move", {
+  tag: "@webgpu",
+}, async ({ page }) => {
   await openPageWithProvider(page);
   await executeBrowserTool(page, "masil_open_activity", {
     activity: "janggi",
