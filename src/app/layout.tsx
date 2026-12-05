@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+import { DesktopBoundary } from "@/features/experience/components/desktop-boundary";
 
 import {
   MASIL_AGENT_BROWSER_CONTROL_FALLBACK,
@@ -55,8 +56,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           data-purpose="webmcp-agent-discovery"
           dangerouslySetInnerHTML={{ __html: MASIL_WEBMCP_DISCOVERY_JSON }}
         />
-        <PreloadResources />
-        {children}
+        <DesktopBoundary>
+          <PreloadResources />
+          {children}
+        </DesktopBoundary>
       </body>
     </html>
   );

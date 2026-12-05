@@ -201,6 +201,10 @@ export async function requestCamera(signal: AbortSignal) {
       running = true;
       tick();
     },
+    setPaused(paused: boolean) {
+      if (disposed) return;
+      for (const track of stream.getVideoTracks()) track.enabled = !paused;
+    },
     dispose() {
       if (disposed) return;
       disposed = true;

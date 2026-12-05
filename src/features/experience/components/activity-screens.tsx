@@ -123,17 +123,17 @@ export function HomeScreen({
 
   return (
     <section className="relative z-10 min-h-[100svh] px-5 pt-20 text-center sm:px-8">
-      <div className="masil-home-copy masil-copy-enter absolute inset-x-5 mx-auto flex -translate-y-1/2 flex-col items-center sm:inset-x-8">
+      <div className="masil-home-copy masil-copy-enter absolute inset-x-8 mx-auto flex flex-col items-center">
         <p
           className={
             MASIL_HOME_CONTEXT_CLASS +
-            " masil-balance max-w-[34rem] text-[#655d57] sm:max-w-none sm:whitespace-nowrap"
+            " masil-balance max-h-[calc(100svh-var(--masil-home-anchor)-7.5rem)] max-w-5xl overflow-y-auto wrap-anywhere text-[#655d57]"
           }
         >
           {headline}
         </p>
         {connected ? (
-          <AgentProjection hero language={language} presence={presence} />
+          <HomePrompt language={language} presence={presence} />
         ) : !checking ? (
           <>
             <p className="masil-balance mt-4 max-w-[32rem] text-[0.9rem] leading-6 tracking-[-0.015em] text-[#746c66] sm:text-[0.96rem]">
@@ -157,6 +157,7 @@ export function HomeScreen({
 
 export function ActivityWorld({
   activity,
+  paused,
   calligraphyCanvasRef,
   cameraRequest,
   characterRequest,
@@ -172,6 +173,7 @@ export function ActivityWorld({
   onStopCamera,
 }: {
   activity: Activity;
+  paused: boolean;
   calligraphyCanvasRef: RefObject<AirCalligraphyCanvasHandle | null>;
   cameraRequest: PendingCameraRequest | null;
   characterRequest: CharacterChoiceRequest | null;
@@ -196,6 +198,7 @@ export function ActivityWorld({
   if (activity === "janggi") {
     return (
       <JanggiBoard
+        paused={paused}
         activeMove={session.janggiActiveMove}
         game={session.janggiGame}
         language={language}
@@ -224,6 +227,7 @@ export function ActivityWorld({
   return (
     <AirCalligraphyCanvas
       ref={calligraphyCanvasRef}
+      paused={paused}
       cameraRequest={cameraRequest}
       character={session.calligraphy.character}
       language={language}
@@ -238,77 +242,57 @@ export function ActivityWorld({
   );
 }
 
-function AgentProjection({
-  caption,
-  compact = false,
-  hero = false,
+function HomePrompt({
   language,
   presence,
-  readyCopy,
 }: {
-  caption?: string;
-  compact?: boolean;
-  hero?: boolean;
   language: Language;
   presence: Presence;
-  readyCopy?: string;
 }) {
   const active = presence !== "ready" && presence !== "connected";
+  const isRotatingPrompt = presence === "ready";
   const [promptIndex, setPromptIndex] = useState(0);
 
   useEffect(() => {
-    if (caption || readyCopy || presence !== "ready") return;
-
+    if (!isRotatingPrompt) return;
     const timer = window.setInterval(() => {
       setPromptIndex(
         (current) => (current + 1) % AGENT_PROMPTS[language].length,
       );
     }, AGENT_PROMPT_INTERVAL_MS);
-
     return () => window.clearInterval(timer);
-  }, [caption, language, presence, readyCopy]);
+  }, [isRotatingPrompt, language]);
 
-  const isRotatingPrompt = !caption && !readyCopy && presence === "ready";
   const prompt = AGENT_PROMPTS[language][promptIndex];
-  const copy = caption || readyCopy || prompt.announcement;
   const promptPrefix = language === "ko" ? "에이전트에게" : "Ask your Agent to";
   const promptSuffix = language === "ko" ? "라고 물어보세요" : "";
 
   return (
     <div
-      className={`${compact ? "mt-0" : hero ? "mt-4 sm:mt-5" : "mt-10 sm:mt-12"} inline-flex max-w-[calc(100vw-2rem)] items-center justify-center border border-black/[0.055] text-[#756d67] backdrop-blur-md ${hero ? `w-[calc(100vw-2rem)] gap-3 rounded-[1.75rem] bg-white/64 px-4 py-3 shadow-[0_18px_52px_rgba(76,52,39,0.1)] transition-[max-width] duration-500 ease-out sm:rounded-full sm:px-5 ${language === "ko" ? "sm:max-w-[44rem]" : "sm:max-w-[38rem]"}` : "max-w-[36rem] gap-2.5 rounded-2xl bg-white/48 p-2 pr-3.5 shadow-[0_14px_42px_rgba(76,52,39,0.07)] sm:rounded-full sm:pr-5"}`}
-      role={hero ? "heading" : "status"}
-      aria-level={hero ? 1 : undefined}
+      className={`mt-5 inline-flex w-full items-center justify-center gap-3 rounded-full border border-black/[0.055] bg-white/64 px-5 py-3 shadow-[0_18px_52px_rgba(76,52,39,0.1)] backdrop-blur-md ${language === "ko" ? "max-w-[44rem]" : "max-w-[38rem]"}`}
+      role="heading"
+      aria-level={1}
       aria-live={isRotatingPrompt ? "off" : "polite"}
-      aria-label={copy}
+      aria-label={prompt.announcement}
     >
       <span
         aria-hidden="true"
-        className={`grid shrink-0 place-items-center rounded-xl border border-[#b65f49]/10 bg-[#b65f49]/[0.08] text-[#a44f3b] sm:rounded-full ${hero ? "size-12 sm:size-14" : "size-8"} ${active ? "masil-mic-active" : ""}`}
+        className={`grid size-14 shrink-0 place-items-center rounded-full border border-[#b65f49]/10 bg-[#b65f49]/[0.08] text-[#a44f3b] ${active ? "masil-mic-active" : ""}`}
       >
-        <Mic
-          className={hero ? "size-6 sm:size-7" : "size-[1.05rem]"}
-          strokeWidth={1.8}
-        />
+        <Mic className="size-7" strokeWidth={1.8} />
       </span>
       <span
         aria-hidden="true"
-        className={`relative block min-w-0 overflow-hidden ${
-          hero
-            ? "text-[clamp(1.12rem,2.9vw,1.55rem)] leading-[1.28] font-medium tracking-[-0.04em] text-[#2b2724]"
-            : "text-[clamp(0.76rem,1.7vw,0.92rem)] leading-5 tracking-[-0.015em]"
-        }`}
+        className="relative block min-w-0 text-[1.55rem] leading-[1.28] font-medium tracking-[-0.04em] text-[#2b2724]"
       >
         {isRotatingPrompt ? (
-          <span className="flex min-w-0 flex-col items-center justify-center gap-0.5 sm:flex-row sm:gap-2">
+          <span className="flex min-w-0 items-center justify-center gap-2">
             <span className="shrink-0 whitespace-nowrap text-[#5f5751]">
               {promptPrefix}
             </span>
             <span
-              className={`relative grid h-7 shrink-0 place-items-center overflow-hidden sm:h-8 ${
-                language === "ko"
-                  ? "w-[min(17.5rem,calc(100vw-8.5rem))] sm:w-[17.5rem]"
-                  : "w-[min(16rem,calc(100vw-8.5rem))] sm:w-[18rem]"
+              className={`relative grid h-8 shrink-0 place-items-center overflow-hidden ${
+                language === "ko" ? "w-[17.5rem]" : "w-[18rem]"
               }`}
               data-testid="agent-prompt-fragment"
             >
@@ -326,9 +310,7 @@ function AgentProjection({
             ) : null}
           </span>
         ) : (
-          <span className="masil-balance block max-w-[calc(100vw-6.5rem)] overflow-hidden text-ellipsis whitespace-nowrap">
-            {copy}
-          </span>
+          <span className="masil-balance block">{prompt.announcement}</span>
         )}
       </span>
     </div>
@@ -344,15 +326,27 @@ export function AgentSceneCaption({
   language: Language;
   presence: Presence;
 }) {
+  const active = presence !== "ready" && presence !== "connected";
   return (
-    <div className="pointer-events-none absolute inset-x-5 bottom-6 z-40 flex justify-center sm:bottom-8">
-      <div className="bg-[#f7f4ed]/56 px-4 py-2 backdrop-blur-sm">
-        <AgentProjection
-          caption={caption}
-          compact
-          language={language}
-          presence={presence}
-        />
+    <div className="pointer-events-none absolute inset-x-8 bottom-5 z-40 flex justify-center">
+      <div
+        role="status"
+        lang={language}
+        aria-label={caption}
+        className="flex max-w-4xl items-center gap-3 rounded-3xl border border-black/[0.055] bg-white/70 p-2 pr-5 text-[#5f5751] shadow-[0_14px_42px_rgba(76,52,39,0.07)] backdrop-blur-md"
+      >
+        <span
+          aria-hidden="true"
+          className={`grid size-8 shrink-0 place-items-center rounded-full border border-[#b65f49]/10 bg-[#b65f49]/[0.08] text-[#a44f3b] ${active ? "masil-mic-active" : ""}`}
+        >
+          <Mic className="size-4" strokeWidth={1.8} />
+        </span>
+        <span
+          aria-hidden="true"
+          className="min-w-0 text-base leading-[1.375] text-balance wrap-anywhere"
+        >
+          {caption}
+        </span>
       </div>
     </div>
   );

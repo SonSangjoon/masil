@@ -6,6 +6,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -31,6 +32,7 @@ export type AirCalligraphyCanvasHandle = {
 };
 
 type AirCalligraphyCanvasProps = {
+  paused: boolean;
   cameraRequest?: PendingCameraRequest | null;
   character: string;
   language: Language;
@@ -70,6 +72,7 @@ export const AirCalligraphyCanvas = forwardRef<
   AirCalligraphyCanvasProps
 >(function AirCalligraphyCanvas(
   {
+    paused,
     cameraRequest = null,
     character,
     language,
@@ -95,6 +98,7 @@ export const AirCalligraphyCanvas = forwardRef<
   const [error, setError] = useState("");
   const [failedReferenceUrl, setFailedReferenceUrl] = useState<string>();
   const writingActiveRef = useRef(false);
+  const pausedRef = useRef(paused);
   const updateWritingState = useCallback(
     (active: boolean) => {
       if (writingActiveRef.current === active) return;
@@ -103,6 +107,16 @@ export const AirCalligraphyCanvas = forwardRef<
     },
     [onWritingStateChange],
   );
+
+  // Keep the renderers and their painted masks alive behind the size notice.
+  useLayoutEffect(() => {
+    pausedRef.current = paused;
+    cameraRendererRef.current?.setPaused(paused);
+    if (paused) {
+      pointerRendererRef.current?.end();
+      updateWritingState(false);
+    }
+  }, [paused, updateWritingState]);
 
   const startPointerRenderer = useCallback(() => {
     const canvas = canvasRef.current;
@@ -174,6 +188,7 @@ export const AirCalligraphyCanvas = forwardRef<
           camera,
           onWritingStateChange: updateWritingState,
         });
+        renderer.setPaused(pausedRef.current);
         renderer.setReferenceMask({
           ...referenceInputRef.current,
           stage: referenceStageRef.current,
@@ -261,13 +276,13 @@ export const AirCalligraphyCanvas = forwardRef<
     [clear, stopHands],
   );
 
-  const pointerActive = mode === "fallback" || mode === "error";
+  const pointerActive = !paused && (mode === "fallback" || mode === "error");
 
   return (
     <div className="relative isolate h-full min-h-0 overflow-hidden bg-[#f8f4ed]">
       <div
         ref={referenceStageRef}
-        className="pointer-events-none absolute inset-x-[6%] top-[5.75rem] bottom-[8.25rem] z-0 grid place-items-center overflow-hidden [container-type:size] sm:inset-x-[7%] sm:top-[6.25rem] sm:bottom-[8.75rem]"
+        className="pointer-events-none absolute inset-x-[7%] top-[6.5rem] bottom-[8.75rem] z-0 grid grid-cols-1 grid-rows-1 place-items-center [container-type:size]"
         data-testid="calligraphy-reference-stage"
       >
         {referenceImageUrl && failedReferenceUrl !== referenceImageUrl ? (
@@ -283,7 +298,7 @@ export const AirCalligraphyCanvas = forwardRef<
             }
             data-testid="calligraphy-reference"
             data-calligraphy-reference-text={character}
-            className="h-full w-full select-none object-contain opacity-[0.32] grayscale contrast-150 mix-blend-multiply"
+            className="size-full min-h-0 min-w-0 select-none object-contain opacity-[0.32] grayscale contrast-150 mix-blend-multiply"
             draggable={false}
             onError={() => setFailedReferenceUrl(referenceImageUrl)}
           />
@@ -336,14 +351,14 @@ export const AirCalligraphyCanvas = forwardRef<
           pointerRendererRef.current?.end();
           updateWritingState(false);
         }}
-        onPointerCancel={() => {
+        onLostPointerCapture={() => {
           pointerRendererRef.current?.end();
           updateWritingState(false);
         }}
       />
 
       <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 p-5 sm:p-7">
-        <div className="inline-flex h-10 items-center gap-2 text-xs font-medium text-[#5f5852] sm:text-sm">
+        <div className="inline-flex h-10 items-center gap-2 text-base font-medium text-[#5f5852]">
           {mode === "idle" || mode === "requesting" ? (
             <Camera aria-hidden="true" className="size-4 animate-pulse text-[#b75e49]" />
           ) : mode === "hand" ? (
@@ -369,6 +384,18 @@ export const AirCalligraphyCanvas = forwardRef<
         </div>
 
         <div className="flex items-center gap-2">
+          {mode === "idle" && onRequestCamera ? (
+            <Button
+              type="button"
+              className="h-11 rounded-full bg-[#211c19] px-5 text-base font-medium text-[#fffaf5] hover:bg-[#352a25]"
+              onClick={onRequestCamera}
+            >
+              <Camera aria-hidden="true" className="mr-1 size-4" />
+              {language === "ko"
+                ? "손으로 공중에 써보기"
+                : "Write in the air with your hand"}
+            </Button>
+          ) : null}
           {mode === "hand" || mode === "requesting" ? (
             <Button
               type="button"
@@ -393,21 +420,6 @@ export const AirCalligraphyCanvas = forwardRef<
           </Button>
         </div>
       </div>
-
-      {mode === "idle" && onRequestCamera ? (
-        <div className="absolute inset-x-0 bottom-24 z-20 flex justify-center px-5 sm:bottom-28">
-          <Button
-            type="button"
-            className="h-12 rounded-full bg-[#211c19] px-6 text-[0.95rem] font-medium text-[#fffaf5] shadow-[0_18px_45px_rgba(39,27,21,0.16)] hover:bg-[#352a25]"
-            onClick={onRequestCamera}
-          >
-            <Camera aria-hidden="true" className="mr-2 size-4" />
-            {language === "ko"
-              ? "손으로 공중에 써보기"
-              : "Write in the air with your hand"}
-          </Button>
-        </div>
-      ) : null}
 
       <span className="sr-only" role="status">
         {error ||

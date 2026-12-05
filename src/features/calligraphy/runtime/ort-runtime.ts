@@ -57,6 +57,7 @@ export interface CameraRenderer {
   readonly ready: Promise<void>;
   /** Rejects live failures only after teardown completes. */
   readonly closed: Promise<void>;
+  setPaused(paused: boolean): void;
   clear(): void;
   dispose(): void;
   setReferenceMask(options: {
@@ -103,6 +104,8 @@ export function createCameraRenderer({
   let lastDpr = typeof window === "undefined" ? 1 : window.devicePixelRatio;
   let lastResultMs: number | undefined;
   let pendingReset = false;
+  let paused = false;
+  let lastPausedToken = -1;
   let analysisCopiedToken = -1;
   let displayCopiedToken = -1;
   let painting = false;
@@ -231,7 +234,7 @@ export function createCameraRenderer({
   };
   const draw = () => {
     displayFrame = 0;
-    if (disposed || !pipeline || !output) return;
+    if (disposed || paused || !pipeline || !output) return;
     try {
       copyDisplayFrame();
       pipeline.renderVisualFrame(output, {
@@ -288,6 +291,7 @@ export function createCameraRenderer({
 
   async function runOnce(token: number): Promise<void> {
     if (disposed || !shared || !gpu || !pipeline || !tracker) return;
+    if (paused || token <= lastPausedToken) return;
     // Detector and landmark crops must use one latched frame. The preview has
     // its own texture, so a newly decoded frame cannot invalidate an in-flight
     // ROI and make the brush jump away from the visible hand.
@@ -336,6 +340,8 @@ export function createCameraRenderer({
       }
       tracker.endFrame();
 
+      // A frame can finish inference after the canvas was hidden and restored.
+      if (paused || token <= lastPausedToken) return;
       const now = performance.now();
       const dt =
         lastResultMs === undefined ? 1 / 30 : (now - lastResultMs) / 1000;
@@ -363,6 +369,7 @@ export function createCameraRenderer({
         });
         pipeline!.consumeHandLandmarks(consumed, dt, { reset });
       });
+      if (paused || token <= lastPausedToken) return;
       setPainting(tracker.activeSlots().length > 0);
       requestDisplayFrame();
     } finally {
@@ -426,6 +433,7 @@ export function createCameraRenderer({
     // The source already emits exactly once per decoded video frame. Drawing
     // from that clock avoids compositing duplicate camera frames at 60 fps.
     camera.start((token) => {
+      if (paused) return;
       scheduler?.request(token);
       requestDisplayFrame();
     });
@@ -522,6 +530,16 @@ export function createCameraRenderer({
   return {
     ready,
     closed,
+    setPaused(next) {
+      if (disposed || paused === next) return;
+      paused = next;
+      camera.setPaused(paused);
+      if (paused) {
+        lastPausedToken = camera.token;
+        pendingReset = true;
+        setPainting(false);
+      }
+    },
     clear() {
       if (disposed) return;
       try {

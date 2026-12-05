@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useDesktopSuspended } from "@/features/experience/components/desktop-boundary";
+import {
+  MIN_DESKTOP_HEIGHT,
+  MIN_DESKTOP_WIDTH,
+} from "@/features/experience/desktop-support";
 
 type GlassRenderer = {
   ready: Promise<void>;
@@ -85,16 +90,14 @@ const ORB_COPY: Record<
     waitingLabel: "Agent 연결을 기다리는 MASIL Orb",
     waitingStatus: "Agent 연결을 기다리는 중",
     loading: "공간을 여는 중…",
-    error:
-      "이 브라우저에서는 동적 공간을 열 수 없습니다. WebGPU를 지원하는 브라우저에서 다시 시도해 주세요.",
+    error: "오브 동작을 보려면 WebGPU를 지원하는 브라우저가 필요해요.",
   },
   en: {
     connectedLabel: "MASIL Orb responding to the Agent's words and choices",
     waitingLabel: "MASIL Orb waiting for an Agent connection",
     waitingStatus: "Waiting for an Agent connection",
     loading: "Opening your space…",
-    error:
-      "This browser cannot open the interactive space. Please try again in a browser that supports WebGPU.",
+    error: "Orb motion needs a browser that supports WebGPU.",
   },
 };
 
@@ -146,6 +149,7 @@ export function GlassOrbScene({
   transitionTargetMode?: Exclude<OrbLayoutMode, "hero">;
   transitionProgress?: number;
 }) {
+  const suspended = useDesktopSuspended();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const layoutMotionRef = useRef<HTMLDivElement>(null);
   const reactionRef = useRef<HTMLDivElement>(null);
@@ -226,7 +230,7 @@ export function GlassOrbScene({
         if (!cancelled) setStatus("ready");
       } catch (error) {
         if (cancelled) return;
-        console.error("MASIL orb scene could not start", error);
+        console.warn("MASIL orb scene could not start", error);
         setStatus("error");
       }
     };
@@ -392,79 +396,65 @@ export function GlassOrbScene({
   const transitionAmount = Math.min(1, Math.max(0, transitionProgress));
   const movementProgress =
     transitionAmount * transitionAmount * (3 - 2 * transitionAmount);
-  const viewportWidth = viewport.width || 1280;
-  const viewportHeight = viewport.height || 800;
-  const widthDrivenHeroSize = Math.min(
+  const viewportWidth = Math.max(MIN_DESKTOP_WIDTH, viewport.width || 1280);
+  const viewportHeight = Math.max(MIN_DESKTOP_HEIGHT, viewport.height || 800);
+  const heroSize = Math.min(
     368,
     Math.max(288, viewportWidth * 0.25),
+    viewportHeight * 0.41,
   );
-  // Wide, shallow windows need a proportionally smaller Orb rather than a
-  // permanently larger text gap. Ordinary and portrait layouts stay unchanged.
-  const heightDrivenHeroSize = Math.min(
-    368,
-    Math.max(224, viewportHeight * 0.48),
-  );
-  const heroSize = Math.min(widthDrivenHeroSize, heightDrivenHeroSize);
-  const activitySize = viewportWidth >= 640 ? 100 : 88;
+  const activitySize = 100;
   // The choice screen keeps the Orb visually substantial on tall layouts,
   // while preserving the compact spacing that already works on short screens.
   const choiceSize = Math.min(
-    viewportWidth >= 640 ? 288 : 232,
+    288,
     heroSize,
-    Math.max(viewportWidth >= 640 ? 176 : 160, viewportHeight * 0.29),
+    Math.max(176, viewportHeight * 0.29),
   );
   // Keep the hero Orb clearly above the copy. The container owns the hand-off
   // movement and scale while the WebGPU canvas itself stays mounted.
   const driftClearance = Math.min(10, viewportHeight * 0.012);
-  const shallowViewportLift = Math.min(
-    14,
-    Math.max(0, (640 - viewportHeight) * 0.08),
-  );
-  const heroTop = Math.max(
-    0,
-    viewportHeight * 0.382 -
-      heroSize * 0.5 -
-      driftClearance -
-      shallowViewportLift,
-  );
-  const activityTop = viewportWidth >= 640 ? 84 : 80;
+  const heroTop = viewportHeight * 0.382 - heroSize * 0.5 - driftClearance;
+  const activityTop = 84;
   // Match the hero's container-to-copy gap instead of pinning the calligraphy
   // Orb to the header. The lower anchor scales with aspect ratio, so the Orb
   // moves with the question rather than colliding with it on short screens.
   const choiceCopyAnchor =
     viewportHeight * (viewportHeight < 700 ? 0.44 : 0.48);
-  const choiceTop = Math.max(
-    viewportWidth >= 640 ? 12 : 48,
-    choiceCopyAnchor - choiceSize - 24,
-  );
+  const choiceTop = choiceCopyAnchor - choiceSize - 24;
   const transitionTargetSize =
     transitionTargetMode === "calligraphy-choice" ? choiceSize : activitySize;
   const transitionTargetTop =
     transitionTargetMode === "calligraphy-choice" ? choiceTop : activityTop;
-  const showcaseSize = Math.min(
-    320,
-    Math.max(220, Math.min(viewportWidth * 0.44, viewportHeight * 0.38)),
-  );
-  const showcaseTop = viewportWidth >= 640 ? 72 : 68;
+  // Leave space for the lab header, caption and two rows of sample buttons.
+  const showcaseSize = Math.min(320, viewportHeight - 420, viewportHeight * 0.36);
+  // The lab reserves space for the moving canvas in normal flow, directly
+  // below its 76px header. Its transition still ends at the activity anchor.
+  const showcaseTop = 0;
   const transitionOriginSize = showcase ? showcaseSize : heroSize;
   const transitionOriginTop = showcase ? showcaseTop : heroTop;
   const transitionOriginCenter =
     transitionOriginTop + transitionOriginSize * 0.5;
   const transitionTargetCenter =
-    transitionTargetTop + transitionTargetSize * 0.5;
+    transitionTargetTop + transitionTargetSize * 0.5 - (showcase ? 76 : 0);
   const movementY =
     (transitionTargetCenter - transitionOriginCenter) * movementProgress;
   const fluidScale = isFluidTransition
     ? 1 +
       (transitionTargetSize / transitionOriginSize - 1) * movementProgress
     : 1;
+  const showMotionError = showcase && status === "error";
   const usesTransitionGeometry =
-    mode === "hero" || (showcase && transitionProgress > 0);
-  const stageStyle = usesTransitionGeometry
+    !showMotionError && (mode === "hero" || (showcase && transitionProgress > 0));
+  // Allow for drift and the listening/receiving scale at the bottom edge
+  // of the canvas. Release the lift as the Orb moves to the activity.
+  const heroLift = `min(0px, calc((var(--masil-home-anchor, 60svh) - ${heroTop + heroSize * 1.035 + 12}px) * ${1 - movementProgress}))`;
+  const stageStyle: CSSProperties = usesTransitionGeometry
     ? {
         top: transitionOriginTop,
         width: transitionOriginSize,
         height: transitionOriginSize,
+        marginTop: showcase ? undefined : heroLift,
         transform: `translateY(${movementY}px) scale(${fluidScale})`,
         transformOrigin: "50% 50%",
       }
@@ -539,11 +529,19 @@ export function GlassOrbScene({
 
   return (
     <div
-      className={`masil-orb-stage pointer-events-none absolute left-1/2 -translate-x-1/2 ${
+      className={`masil-orb-stage pointer-events-none left-1/2 -translate-x-1/2 ${
+        showcase ? "relative order-1 shrink-0" : "absolute"
+      } ${
         isFluidTransition ? "z-[100]" : "z-20"
       } ${mode === "prompt" ? "opacity-95" : "opacity-100"}`}
-      style={stageStyle}
+      style={
+        {
+          ...stageStyle,
+          "--masil-prompt-bottom": `${activityTop + activitySize}px`,
+        } as CSSProperties
+      }
       data-testid="glass-orb-scene"
+      hidden={suspended}
       data-mode={mode}
       data-form={form}
       data-reaction={reaction?.kind ?? "none"}
@@ -552,6 +550,11 @@ export function GlassOrbScene({
       data-calligraphy-writing={calligraphyWriting}
       data-showcase={showcase}
     >
+      {showMotionError ? (
+        <p role="status" className="masil-balance absolute inset-0 grid place-items-center text-center text-base leading-6 text-muted-foreground">
+          {copy.error}
+        </p>
+      ) : null}
       <div
         ref={layoutMotionRef}
         className="masil-orb-layout-motion absolute inset-0"
@@ -585,11 +588,13 @@ export function GlassOrbScene({
               </p>
             ) : null}
 
-            {status === "error" ? (
-              <div className="absolute inset-0 grid place-items-center px-6 text-center">
-                <p className="max-w-sm text-base leading-7 text-muted-foreground">
-                  {copy.error}
-                </p>
+            {status === "error" && !showcase ? (
+              <div role="status" className="absolute inset-0 grid place-items-center">
+                <span
+                  aria-hidden="true"
+                  className={`size-[54%] rounded-full bg-[radial-gradient(circle_at_32%_22%,#f9dfd2,#cb8063_47%,#934832)] ${visualFilter}`}
+                />
+                <span className="sr-only">{copy.error}</span>
               </div>
             ) : null}
           </div>

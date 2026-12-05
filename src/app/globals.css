@@ -73,12 +73,20 @@ body {
 }
 
 .masil-shell {
+  --masil-home-anchor: clamp(55svh, calc(40svh + 120px), 60svh);
+  --masil-choice-anchor: 48svh;
   isolation: isolate;
   background:
     radial-gradient(circle at 50% 15%, rgb(207 118 87 / 8%), transparent 29rem),
     radial-gradient(circle at 50% 58%, rgb(255 253 249 / 84%), transparent 34rem),
     linear-gradient(135deg, #f8f5ef 0%, #f5f1e9 48%, #f8f5ef 100%),
     #f7f4ed;
+}
+
+@media (height < 700px) {
+  .masil-shell {
+    --masil-choice-anchor: 44svh;
+  }
 }
 
 .masil-shell[data-stage="home"] {
@@ -220,9 +228,7 @@ body {
 }
 
 .masil-home-copy {
-  /* Preserve the current composition at ordinary heights. Only short viewports
-     gain the extra clearance needed to keep the living Orb off the copy. */
-  top: calc(60% + clamp(0rem, calc(14rem - 35svh), 3.75rem));
+  top: var(--masil-home-anchor);
 }
 
 .masil-balance {
