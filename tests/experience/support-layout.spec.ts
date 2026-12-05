@@ -6,9 +6,19 @@ import {
   waitForRegisteredTools,
 } from "../webmcp/host";
 
+// The orb keeps its layout box without a WebGPU adapter. Exercise that path
+// consistently on hosted runners that may expose a partial software adapter.
+test.use({
+  launchOptions: {
+    channel: "chromium",
+    args: ["--disable-gpu", "--disable-software-rasterizer"],
+  },
+});
+
 test("support cards stay clear of the orb and preserve the activity across viewport changes", async ({
   page,
 }) => {
+  page.on("pageerror", (error) => console.error(error.message));
   const phone = { width: 390, height: 844 };
   await page.setViewportSize(phone);
   await page.emulateMedia({ reducedMotion: "reduce" });
