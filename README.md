@@ -1,6 +1,12 @@
 # MASIL — Reconnecting Korean Elders to Creative Life
 
-![MASIL home screen with its living Orb and an active WebMCP connection](docs/assets/screenshots/masil-home.jpg)
+**Winner · OpenAI WebMCP Challenge 2026**
+
+[Official winners](https://openai.com/webmcp-challenge/#winning-teams) · [OpenAI Developers on X](https://x.com/OpenAIDevs/status/2104617398980809040) · [Devpost submission](https://devpost.com/software/masil-reconnecting-korean-elders-to-creative-life) · [Live demo](https://masil-webmcp.vercel.app)
+
+[![MASIL home screen with its living Orb and an active WebMCP connection](docs/assets/screenshots/masil-home.jpg)](https://masil-webmcp.vercel.app)
+
+[![OpenAI’s WebMCP Challenge announcement, from the page header to MASIL in the first row of Winning teams](docs/assets/screenshots/masil-openai-webmcp-winner.jpg)](https://openai.com/webmcp-challenge/#winning-teams)
 
 > **Korean elders living alone can lose access to the places that sustained their creative lives.
 > The web may be the only path left, yet its interface can become a second closed door.**
@@ -8,8 +14,6 @@
 **MASIL uses WebMCP to turn Agent access into human participation. Korean elders can return to
 meaningful creative activity—and expand what is possible—without first mastering the web
 interface.**
-
-**Live demo:** [Open MASIL →](https://masil-webmcp.vercel.app)
 
 `MASIL` (마실) means casually stepping out into the neighborhood—a small trip that is no longer easy
 for the people this project serves.
