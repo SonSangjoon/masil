@@ -48,7 +48,7 @@ export function SupportOverlay({
   const wide = session.stage === "handoff";
 
   return (
-    <div className="absolute inset-x-0 bottom-0 top-20 z-50 flex items-end justify-center bg-[#2e241e]/16 p-3 pb-24 backdrop-blur-[4px] sm:items-center sm:p-6 sm:pb-24">
+    <div className="masil-support-overlay absolute inset-x-0 bottom-0 top-20 z-50 flex items-end justify-center bg-[#2e241e]/16 p-3 pb-24 backdrop-blur-[4px] sm:items-center sm:p-6 sm:pb-24">
       <aside
         className={`masil-support-panel max-h-[calc(100svh-178px)] w-full overflow-y-auto rounded-[1.8rem] border border-white/70 bg-[#fbf9f4]/96 shadow-[0_32px_110px_rgba(40,28,21,0.24)] backdrop-blur-2xl ${
           wide ? "max-w-[1040px]" : "max-w-[610px]"

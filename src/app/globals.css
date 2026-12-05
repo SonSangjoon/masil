@@ -427,6 +427,28 @@ button:not(:disabled),
   animation: masil-support-arrive 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+.masil-shell:has(.masil-support-overlay) .masil-orb-stage {
+  visibility: hidden;
+}
+
+@media (min-width: 40rem) and (min-height: 40rem) {
+  .masil-shell:has(.masil-support-overlay) .masil-orb-stage[data-mode="prompt"] {
+    visibility: visible;
+  }
+
+  /* Center the card while reserving room above it for the 100px activity orb. */
+  .masil-shell:has(.masil-orb-stage[data-mode="prompt"]) .masil-support-overlay {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(96px, 1fr) minmax(0, max-content) minmax(0, 1fr);
+    place-items: stretch center;
+  }
+
+  .masil-support-panel {
+    grid-row: 2;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .masil-prompt-swap,
   .masil-calligraphy-slot-spin {
