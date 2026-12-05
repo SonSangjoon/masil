@@ -4,6 +4,8 @@
 
 [Official winners](https://openai.com/webmcp-challenge/#winning-teams) · [OpenAI Developers on X](https://x.com/OpenAIDevs/status/2104617398980809040) · [Devpost submission](https://devpost.com/software/masil-reconnecting-korean-elders-to-creative-life) · [Live demo](https://masil-webmcp.vercel.app)
 
+**Desktop only.** The demo requires a browser viewport of at least **1024 × 600 CSS pixels**.
+
 [![MASIL home screen with its living Orb and an active WebMCP connection](docs/assets/screenshots/masil-home.jpg)](https://masil-webmcp.vercel.app)
 
 [![OpenAI’s WebMCP Challenge announcement, from the page header to MASIL in the first row of Winning teams](docs/assets/screenshots/masil-openai-webmcp-winner.jpg)](https://openai.com/webmcp-challenge/#winning-teams)
@@ -66,7 +68,7 @@ prepared a reference may no longer be within reach.
 separate layer; the elder writes over it. Every request can become a new starting point, so the
 activity is no longer confined to material someone prepared in advance.
 
-![The first character traced in live black ink while the second remains as an Agent-generated calligraphy guide in MASIL](docs/assets/screenshots/masil-calligraphy.jpg)
+![On the MASIL canvas, 설 is traced in black ink and the brush begins 날 over the pale guide for 설날 (Lunar New Year).](docs/assets/screenshots/masil-calligraphy.jpg)
 
 ### Janggi: familiar language becomes a complete match
 
@@ -76,7 +78,7 @@ activity is no longer confined to material someone prepared in advance.
 elder's familiar shorthand; MASIL validates the move. The Agent takes the other side, and the
 elder's direct move returns to it so the same match continues.
 
-![A Cho soldier occupying the captured square while a Han soldier flies away on MASIL's animated three-dimensional Janggi board](docs/assets/screenshots/masil-janggi-capture.jpg)
+![A red Cho soldier captures a blue Han soldier on the 3D Janggi board. The caption beside the board says it is the Agent’s turn.](docs/assets/screenshots/masil-janggi-capture.jpg)
 
 ## Why WebMCP is necessary
 
@@ -134,8 +136,13 @@ after each operation. The application uses Next.js, React, and TypeScript; WebGP
 ## Long-term direction
 
 MASIL begins with creative life because it must be valuable before it asks for trust. Only after
-that experience proves useful could it become a voluntary path to human support. This is not a
-current feature; its requirements are isolated in [Long-term vision](docs/VISION.md).
+that experience proves useful could it become a voluntary path to human support, as described in
+the [long-term vision](docs/VISION.md).
+
+The local support demo lets a person edit a request and confirm the wording and next step
+separately. It creates a task card in the current browser tab without contacting a support provider.
+
+![A sample request about interrupted side-dish deliveries with separate confirmations for the message and the local task card.](docs/assets/screenshots/masil-support.jpg)
 
 ## Quick start
 

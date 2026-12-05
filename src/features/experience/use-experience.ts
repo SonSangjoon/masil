@@ -29,7 +29,6 @@ import {
 } from "./session";
 import { capabilitiesResult, sessionResult } from "./session-results";
 import {
-  sleep,
   textInput,
   toolResult,
   type ExperienceTools,
@@ -39,11 +38,7 @@ import {
 export function useExperience() {
   const [language, setLanguage] = useState<Language>("ko");
   const [session, setSession] = useState<DemoSession>(INITIAL_SESSION);
-  const [presence, setPresence] = useState<Presence>("ready");
-  const [transitionProgress, setTransitionProgress] = useState(0);
-  const [orbTransitionOrigin, setOrbTransitionOrigin] = useState<
-    "home" | "activity" | null
-  >(null);
+  const [presence, setVisiblePresence] = useState<Presence>("ready");
   const [invocations, setInvocations] = useState<WebMcpInvocationRecord[]>([]);
   const [logsOpen, setLogsOpen] = useState(false);
   const [webMcpDrawerView, setWebMcpDrawerView] =
@@ -84,9 +79,10 @@ export function useExperience() {
     setLanguage(storedLanguage);
   }, []);
 
-  useEffect(() => {
-    presenceRef.current = presence;
-  }, [presence]);
+  const setPresence = useCallback((phase: Presence) => {
+    presenceRef.current = phase;
+    setVisiblePresence(phase);
+  }, []);
 
   useEffect(() => {
     logsOpenRef.current = logsOpen;
@@ -129,7 +125,7 @@ export function useExperience() {
     resetCalligraphy();
     updateSession(() => INITIAL_SESSION);
     setPresence("ready");
-  }, [cancelPendingMoves, resetCalligraphy, updateSession]);
+  }, [cancelPendingMoves, resetCalligraphy, setPresence, updateSession]);
 
   const handlers = useMemo<ExperienceTools>(
     () => ({
@@ -246,7 +242,7 @@ export function useExperience() {
         });
       },
 
-      async masil_open_activity(input) {
+      async masil_open_activity(input, source) {
         const current = sessionRef.current;
         if (current.stage !== "home" && current.stage !== "activity") {
           throw new Error("ACTIVITY_SWITCH_NOT_AVAILABLE");
@@ -261,10 +257,18 @@ export function useExperience() {
           activity === "calligraphy" ? "question" : "caption",
           ACTIVITY_CAPTIONS[activity][activeLanguage],
         );
-        let next: DemoSession | null = null;
+        // Start the selected chunk while the Orb travels. Rendering retries
+        // the import if a speculative fetch fails.
+        const chunk =
+          activity === "janggi"
+            ? import("@/features/janggi/components/janggi-board")
+            : import(
+                "@/features/calligraphy/components/air-calligraphy-canvas"
+              );
+        void chunk.catch(() => {});
+        setPresence(source === "webmcp" ? "receiving" : "creating");
         const revealActivity = () => {
-          if (next) return;
-          next = updateSession((state) => ({
+          updateSession((state) => ({
             stage: "activity",
             activity,
             revision: state.revision + 1,
@@ -277,19 +281,25 @@ export function useExperience() {
         };
         const transition = worldTransitionRef.current;
         if (transition) {
-          setOrbTransitionOrigin(
-            current.stage === "home" ? "home" : "activity",
+          const revealed = await transition.play(
+            current.stage === "home" ? activity : null,
+            revealActivity,
           );
-          await transition.play(activity, revealActivity);
+          if (!revealed) {
+            return toolResult("The activity change was cancelled.", {
+              cancelled: true,
+              stage: sessionRef.current.stage,
+              activity: sessionRef.current.activity,
+            });
+          }
+        } else {
+          revealActivity();
         }
-        revealActivity();
         const opened = sessionRef.current;
 
         if (activity === "calligraphy") {
           return requestCharacterChoice(opened, input, activeLanguage, caption);
         }
-        setPresence("speaking");
-        await sleep(260);
         setPresence("ready");
         return toolResult("Opened the chosen shared activity.", {
           stage: opened.stage,
@@ -307,6 +317,7 @@ export function useExperience() {
       janggiTools,
       supportTools,
       resetToHome,
+      setPresence,
       updateSession,
       calligraphyInputModeRef,
       requestCharacterChoice,
@@ -329,15 +340,6 @@ export function useExperience() {
     });
   const webMcpStatus = useMasilWebMcpProvider(executeTool);
 
-  const handleTransitionProgress = useCallback((progress: number) => {
-    if (progress >= 1) {
-      setTransitionProgress(0);
-      setOrbTransitionOrigin(null);
-      return;
-    }
-    setTransitionProgress(Math.min(1, Math.max(0, progress)));
-  }, []);
-
   return {
     session,
     language,
@@ -356,8 +358,5 @@ export function useExperience() {
     webMcpDrawerView,
     setWebMcpDrawerView,
     worldTransitionRef,
-    transitionProgress,
-    orbTransitionOrigin,
-    handleTransitionProgress,
   };
 }

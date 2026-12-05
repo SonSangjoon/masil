@@ -2,13 +2,12 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useDesktopSuspended } from "@/features/experience/components/desktop-boundary";
-import {
-  MIN_DESKTOP_HEIGHT,
-  MIN_DESKTOP_WIDTH,
-} from "@/features/experience/desktop-support";
+import { HERO_ENVIRONMENT_URL } from "../runtime/hero-glass-asset-urls";
+import { WORLD_TRANSITION_SWAP_PROGRESS } from "@/features/transitions/components/masil-world-transition";
 
 type GlassRenderer = {
   ready: Promise<void>;
+  setMotionPaused: (paused: boolean) => void;
   setSphereMix: (value: number) => void;
   setVitality: (value: number) => void;
   setTransition: (value: number) => void;
@@ -17,11 +16,6 @@ type GlassRenderer = {
   react: (kind: OrbReactionKind) => void;
   dispose: () => void;
 };
-
-const rendererModulePromise =
-  typeof window === "undefined"
-    ? null
-    : import("@/features/presence/runtime/renderer");
 
 export type OrbMood = "idle" | "ink" | "janggi" | "stories" | "support";
 export type OrbLanguage = "ko" | "en";
@@ -133,6 +127,7 @@ export function GlassOrbScene({
   presence,
   reaction = null,
   mode = "hero",
+  motionPaused = false,
   showcase = false,
   transitionTargetMode = "prompt",
   transitionProgress = 0,
@@ -145,48 +140,53 @@ export function GlassOrbScene({
   presence: OrbPresence;
   reaction?: OrbReaction | null;
   mode?: OrbLayoutMode;
+  motionPaused?: boolean;
   showcase?: boolean;
   transitionTargetMode?: Exclude<OrbLayoutMode, "hero">;
   transitionProgress?: number;
 }) {
   const suspended = useDesktopSuspended();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const layoutMotionRef = useRef<HTMLDivElement>(null);
   const reactionRef = useRef<HTMLDivElement>(null);
-  const layoutAnimationRef = useRef<Animation | null>(null);
   const reactionAnimationRef = useRef<Animation | null>(null);
   const reactionTimeoutRef = useRef<number | null>(null);
   const handledReactionRef = useRef<string | null>(null);
-  const previousLayoutRef = useRef<{
-    mode: OrbLayoutMode;
-    size: number;
-    top: number;
-  } | null>(null);
   const rendererRef = useRef<GlassRenderer | null>(null);
   const presenceRef = useRef(presence);
   const connectedRef = useRef(connected);
   const calligraphyWritingRef = useRef(calligraphyWriting);
   const formRef = useRef(form);
   const modeRef = useRef(mode);
+  const motionPausedRef = useRef(motionPaused);
   const transitionRef = useRef(transitionProgress);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading",
   );
-  const [viewport, setViewport] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
-    const updateViewport = () => {
-      setViewport({ width: window.innerWidth, height: window.innerHeight });
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateMotion = () => {
+      const paused = motionPaused || preference.matches;
+      motionPausedRef.current = paused;
+      rendererRef.current?.setMotionPaused(paused);
+      if (paused) {
+        reactionAnimationRef.current?.cancel();
+        if (reactionTimeoutRef.current !== null) {
+          window.clearTimeout(reactionTimeoutRef.current);
+          reactionTimeoutRef.current = null;
+        }
+      }
     };
-    updateViewport();
-    window.addEventListener("resize", updateViewport, { passive: true });
-    return () => window.removeEventListener("resize", updateViewport);
-  }, []);
+    updateMotion();
+    preference.addEventListener("change", updateMotion);
+    return () => preference.removeEventListener("change", updateMotion);
+  }, [motionPaused]);
 
   // The WebGPU renderer belongs to the Orb, not to a screen mode. Keeping this
   // effect mount-only preserves one canvas and one animation clock everywhere.
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
+    const { signal } = controller;
     let renderer: GlassRenderer | null = null;
 
     const start = async () => {
@@ -198,17 +198,21 @@ export function GlassOrbScene({
         const canvas = canvasRef.current;
         if (!canvas) return;
 
-        const { createRenderer } = await (
-          rendererModulePromise ??
-          import("@/features/presence/runtime/renderer")
-        );
-        if (cancelled) return;
+        // Fetch once alongside the JS chunk. Hand the response directly to
+        // the renderer, including when the browser cache is disabled.
+        const [{ createRenderer }, environment] = await Promise.all([
+          import("@/features/presence/runtime/renderer"),
+          fetch(HERO_ENVIRONMENT_URL, { signal, priority: "high" }),
+        ]);
+        if (signal.aborted) return;
 
         renderer = createRenderer({
           canvas,
+          environment,
           transparent: true,
         });
         rendererRef.current = renderer;
+        renderer.setMotionPaused(motionPausedRef.current);
         renderer.setSphereMix(1);
         renderer.setVitality(
           connectedRef.current
@@ -227,18 +231,20 @@ export function GlassOrbScene({
         renderer.setTransition(transitionRef.current);
         await renderer.ready;
 
-        if (!cancelled) setStatus("ready");
+        if (!signal.aborted) setStatus("ready");
       } catch (error) {
-        if (cancelled) return;
+        if (signal.aborted) return;
         console.warn("MASIL orb scene could not start", error);
         setStatus("error");
       }
     };
 
-    void start();
+    queueMicrotask(() => {
+      if (!signal.aborted) void start();
+    });
 
     return () => {
-      cancelled = true;
+      controller.abort();
       rendererRef.current = null;
       renderer?.dispose();
     };
@@ -280,13 +286,12 @@ export function GlassOrbScene({
     }
     if (handledReactionRef.current === reactionId) return;
     handledReactionRef.current = reactionId;
+    if (motionPausedRef.current) return;
 
     const playReaction = () => {
       reactionTimeoutRef.current = null;
-      const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-      if (!reducedMotion) rendererRef.current?.react(reactionKind);
+      if (motionPausedRef.current) return;
+      rendererRef.current?.react(reactionKind);
 
       const element = reactionRef.current;
       if (!element) return;
@@ -347,11 +352,7 @@ export function GlassOrbScene({
             ];
 
       reactionAnimationRef.current = element.animate(keyframes, {
-        duration: reducedMotion
-          ? 1
-          : reactionKind === "recoil"
-            ? 920
-            : 1220,
+        duration: reactionKind === "recoil" ? 920 : 1220,
         easing: "cubic-bezier(.22,.7,.2,1)",
       });
     };
@@ -375,7 +376,6 @@ export function GlassOrbScene({
 
   useEffect(
     () => () => {
-      layoutAnimationRef.current?.cancel();
       reactionAnimationRef.current?.cancel();
       if (reactionTimeoutRef.current !== null) {
         window.clearTimeout(reactionTimeoutRef.current);
@@ -388,158 +388,26 @@ export function GlassOrbScene({
     ? MOOD_FILTERS[mood]
     : "grayscale saturate-[0.08] brightness-[1.03] contrast-[0.9]";
   const copy = ORB_COPY[language];
-  // Product screens hand off from the hero only. The motion lab also keeps the
-  // same transition geometry while leaving the sample, so the small Orb can
-  // grow back into whichever enlarged body language the viewer selects next.
-  const isFluidTransition =
-    transitionProgress > 0 && (mode === "hero" || showcase);
-  const transitionAmount = Math.min(1, Math.max(0, transitionProgress));
-  const movementProgress =
-    transitionAmount * transitionAmount * (3 - 2 * transitionAmount);
-  const viewportWidth = Math.max(MIN_DESKTOP_WIDTH, viewport.width || 1280);
-  const viewportHeight = Math.max(MIN_DESKTOP_HEIGHT, viewport.height || 800);
-  const heroSize = Math.min(
-    368,
-    Math.max(288, viewportWidth * 0.25),
-    viewportHeight * 0.41,
-  );
-  const activitySize = 100;
-  // The choice screen keeps the Orb visually substantial on tall layouts,
-  // while preserving the compact spacing that already works on short screens.
-  const choiceSize = Math.min(
-    288,
-    heroSize,
-    Math.max(176, viewportHeight * 0.29),
-  );
-  // Keep the hero Orb clearly above the copy. The container owns the hand-off
-  // movement and scale while the WebGPU canvas itself stays mounted.
-  const driftClearance = Math.min(10, viewportHeight * 0.012);
-  const heroTop = viewportHeight * 0.382 - heroSize * 0.5 - driftClearance;
-  const activityTop = 84;
-  // Match the hero's container-to-copy gap instead of pinning the calligraphy
-  // Orb to the header. The lower anchor scales with aspect ratio, so the Orb
-  // moves with the question rather than colliding with it on short screens.
-  const choiceCopyAnchor =
-    viewportHeight * (viewportHeight < 700 ? 0.44 : 0.48);
-  const choiceTop = choiceCopyAnchor - choiceSize - 24;
-  const transitionTargetSize =
-    transitionTargetMode === "calligraphy-choice" ? choiceSize : activitySize;
-  const transitionTargetTop =
-    transitionTargetMode === "calligraphy-choice" ? choiceTop : activityTop;
-  // Leave space for the lab header, caption and two rows of sample buttons.
-  const showcaseSize = Math.min(320, viewportHeight - 420, viewportHeight * 0.36);
-  // The lab reserves space for the moving canvas in normal flow, directly
-  // below its 76px header. Its transition still ends at the activity anchor.
-  const showcaseTop = 0;
-  const transitionOriginSize = showcase ? showcaseSize : heroSize;
-  const transitionOriginTop = showcase ? showcaseTop : heroTop;
-  const transitionOriginCenter =
-    transitionOriginTop + transitionOriginSize * 0.5;
-  const transitionTargetCenter =
-    transitionTargetTop + transitionTargetSize * 0.5 - (showcase ? 76 : 0);
-  const movementY =
-    (transitionTargetCenter - transitionOriginCenter) * movementProgress;
-  const fluidScale = isFluidTransition
-    ? 1 +
-      (transitionTargetSize / transitionOriginSize - 1) * movementProgress
-    : 1;
   const showMotionError = showcase && status === "error";
-  const usesTransitionGeometry =
-    !showMotionError && (mode === "hero" || (showcase && transitionProgress > 0));
-  // Allow for drift and the listening/receiving scale at the bottom edge
-  // of the canvas. Release the lift as the Orb moves to the activity.
-  const heroLift = `min(0px, calc((var(--masil-home-anchor, 60svh) - ${heroTop + heroSize * 1.035 + 12}px) * ${1 - movementProgress}))`;
-  const stageStyle: CSSProperties = usesTransitionGeometry
-    ? {
-        top: transitionOriginTop,
-        width: transitionOriginSize,
-        height: transitionOriginSize,
-        marginTop: showcase ? undefined : heroLift,
-        transform: `translateY(${movementY}px) scale(${fluidScale})`,
-        transformOrigin: "50% 50%",
-      }
-    : showcase
-      ? {
-          top: showcaseTop,
-          width: showcaseSize,
-          height: showcaseSize,
-        }
-    : mode === "calligraphy-choice"
-      ? {
-          top: choiceTop,
-          width: choiceSize,
-          height: choiceSize,
-        }
-      : {
-          top: activityTop,
-          width: activitySize,
-          height: activitySize,
-        };
-  const resolvedLayoutSize = showcase
-    ? showcaseSize
-    : mode === "hero"
-      ? heroSize
-      : mode === "calligraphy-choice"
-        ? choiceSize
-        : activitySize;
-  const resolvedLayoutTop = showcase
-    ? showcaseTop
-    : mode === "hero"
-      ? heroTop
-      : mode === "calligraphy-choice"
-        ? choiceTop
-        : activityTop;
-
-  useEffect(() => {
-    const previous = previousLayoutRef.current;
-    previousLayoutRef.current = {
-      mode,
-      size: resolvedLayoutSize,
-      top: resolvedLayoutTop,
-    };
-    if (
-      !previous ||
-      previous.mode === mode ||
-      previous.mode === "hero" ||
-      mode === "hero"
-    ) {
-      return;
-    }
-
-    const element = layoutMotionRef.current;
-    if (!element) return;
-    layoutAnimationRef.current?.cancel();
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const previousCenter = previous.top + previous.size * 0.5;
-    const currentCenter = resolvedLayoutTop + resolvedLayoutSize * 0.5;
-    layoutAnimationRef.current = element.animate(
-      [
-        {
-          transform: `translate3d(0, ${previousCenter - currentCenter}px, 0) scale(${previous.size / resolvedLayoutSize})`,
-        },
-        { transform: "translate3d(0, 0, 0) scale(1)" },
-      ],
-      {
-        duration: mode === "prompt" ? 960 : 1080,
-        easing: "cubic-bezier(.16,1,.3,1)",
-      },
-    );
-  }, [mode, resolvedLayoutSize, resolvedLayoutTop]);
+  const travelling =
+    transitionProgress > 0 && (mode === "hero" || showcase) && !showMotionError;
+  // Finish the move before the next question appears. The glass itself
+  // continues to morph for the full transition, including in the motion lab.
+  const progress = Math.min(
+    1,
+    transitionProgress / (showcase ? 1 : WORLD_TRANSITION_SWAP_PROGRESS),
+  );
+  const travel = progress * progress * (3 - 2 * progress);
 
   return (
     <div
       className={`masil-orb-stage pointer-events-none left-1/2 -translate-x-1/2 ${
         showcase ? "relative order-1 shrink-0" : "absolute"
-      } ${
-        isFluidTransition ? "z-[100]" : "z-20"
-      } ${mode === "prompt" ? "opacity-95" : "opacity-100"}`}
-      style={
-        {
-          ...stageStyle,
-          "--masil-prompt-bottom": `${activityTop + activitySize}px`,
-        } as CSSProperties
-      }
+      } ${travelling ? "z-[100]" : "z-20"} ${
+        mode === "prompt" ? "opacity-95" : "opacity-100"
+      }`}
+      style={travelling ? ({ "--orb-travel": travel } as CSSProperties) : undefined}
+      data-target={travelling ? transitionTargetMode : undefined}
       data-testid="glass-orb-scene"
       hidden={suspended}
       data-mode={mode}
@@ -555,49 +423,44 @@ export function GlassOrbScene({
           {copy.error}
         </p>
       ) : null}
-      <div
-        ref={layoutMotionRef}
-        className="masil-orb-layout-motion absolute inset-0"
-      >
-        <div ref={reactionRef} className="masil-orb-reaction absolute inset-0">
-          <div className="masil-orb-life absolute inset-0">
-            <canvas
-              ref={canvasRef}
-              className={`masil-orb-canvas block h-full w-full touch-none transition-[filter,opacity,transform] duration-[1200ms,360ms,1200ms] ease-[cubic-bezier(.16,1,.3,1)] ${visualFilter} ${
-                status === "ready" ? "opacity-100" : "opacity-0"
-              } ${calligraphyWriting ? "scale-[1.12]" : presence === "receiving" || presence === "listening" ? "scale-[1.025]" : "scale-100"}`}
-              aria-label={connected ? copy.connectedLabel : copy.waitingLabel}
-            />
+      <div ref={reactionRef} className="masil-orb-reaction absolute inset-0">
+        <div className="masil-orb-life absolute inset-0">
+          <canvas
+            ref={canvasRef}
+            className={`masil-orb-canvas block h-full w-full touch-none transition-[filter,opacity,transform] duration-[1200ms,160ms,1200ms] ease-[cubic-bezier(.16,1,.3,1)] ${visualFilter} ${
+              status === "ready" ? "opacity-100" : "opacity-0"
+            } ${calligraphyWriting ? "scale-[1.12]" : presence === "receiving" || presence === "listening" ? "scale-[1.025]" : "scale-100"}`}
+            aria-label={connected ? copy.connectedLabel : copy.waitingLabel}
+          />
 
-            {status === "ready" ? (
-              <div className="absolute inset-0 grid place-items-center">
-                <span className="sr-only" role="status">
-                  {connected
-                    ? PRESENCE_LABELS[language][presence]
-                    : copy.waitingStatus}
-                </span>
-              </div>
-            ) : null}
+          {status === "ready" ? (
+            <div className="absolute inset-0 grid place-items-center">
+              <span className="sr-only" role="status">
+                {connected
+                  ? PRESENCE_LABELS[language][presence]
+                  : copy.waitingStatus}
+              </span>
+            </div>
+          ) : null}
 
-            {status === "loading" ? (
-              <p
-                className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-sm tracking-[-0.01em] text-muted-foreground"
-                role="status"
-              >
-                {copy.loading}
-              </p>
-            ) : null}
+          {status === "loading" ? (
+            <p
+              className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-sm tracking-[-0.01em] text-muted-foreground"
+              role="status"
+            >
+              {copy.loading}
+            </p>
+          ) : null}
 
-            {status === "error" && !showcase ? (
-              <div role="status" className="absolute inset-0 grid place-items-center">
-                <span
-                  aria-hidden="true"
-                  className={`size-[54%] rounded-full bg-[radial-gradient(circle_at_32%_22%,#f9dfd2,#cb8063_47%,#934832)] ${visualFilter}`}
-                />
-                <span className="sr-only">{copy.error}</span>
-              </div>
-            ) : null}
-          </div>
+          {status === "error" && !showcase ? (
+            <div role="status" className="absolute inset-0 grid place-items-center">
+              <span
+                aria-hidden="true"
+                className={`size-[54%] rounded-full bg-[radial-gradient(circle_at_32%_22%,#f9dfd2,#cb8063_47%,#934832)] ${visualFilter}`}
+              />
+              <span className="sr-only">{copy.error}</span>
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

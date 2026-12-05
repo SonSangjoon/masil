@@ -73,8 +73,16 @@ body {
 }
 
 .masil-shell {
-  --masil-home-anchor: clamp(55svh, calc(40svh + 120px), 60svh);
+  --masil-home-anchor: clamp(55svh, calc(40svh + 128px), 62svh);
   --masil-choice-anchor: 48svh;
+  --orb-gap: clamp(32px, 4.5svh, 52px);
+  --activity-orb-size: 100px;
+  --activity-orb-inset: 4px;
+  --activity-orb-space: calc(var(--activity-orb-inset) + var(--activity-orb-size) + 32px);
+  --calligraphy-caption-space: 140px;
+  --janggi-inset: min(2.5rem, 40px);
+  --janggi-max-width: 86rem;
+  --janggi-caption-width: min(18rem, 40vw);
   isolation: isolate;
   background:
     radial-gradient(circle at 50% 15%, rgb(207 118 87 / 8%), transparent 29rem),
@@ -83,14 +91,15 @@ body {
     #f7f4ed;
 }
 
-@media (height < 700px) {
-  .masil-shell {
-    --masil-choice-anchor: 44svh;
-  }
-}
-
-.masil-shell[data-stage="home"] {
-  background-size: 118% 118%, 116% 116%, 112% 112%, auto;
+/* Composite the moving gradients together without repainting the viewport. */
+.masil-ambient {
+  position: absolute;
+  inset: -2%;
+  z-index: -1;
+  pointer-events: none;
+  background: inherit;
+  background-size: 118vw 118svh, 116vw 116svh, 112vw 112svh, auto;
+  background-position: 46% 11%, 51% 57%, 46% 50%, 0 0;
   animation: masil-ambient-tide 24s ease-in-out infinite alternate;
 }
 
@@ -160,11 +169,87 @@ body {
 }
 
 .masil-topbar {
+  container-type: inline-size;
   background: transparent;
 }
 
+@container (max-width: 42rem) {
+  .masil-tagline {
+    display: none;
+  }
+}
+
 .masil-orb-stage {
+  /* Use the same anchors as the text. Leave 4% on each edge for drift,
+     rotation and listening, even when a larger font raises the header. */
+  --hero-size: min(
+    clamp(288px, 25vw, 368px), 41svh,
+    (var(--masil-home-anchor) - var(--orb-gap) - 4.25rem) / 1.08
+  );
+  --hero-top: clamp(
+    4.25rem + 0.04 * var(--hero-size),
+    37svh - var(--hero-size) / 2,
+    var(--masil-home-anchor) - var(--orb-gap) - 1.04 * var(--hero-size)
+  );
+  --choice-size: min(
+    clamp(176px, 29svh, 288px),
+    (var(--masil-choice-anchor) - var(--orb-gap) - 4.25rem) / 1.08
+  );
+  --choice-top: calc(var(--masil-choice-anchor) - var(--orb-gap) - 1.04 * var(--choice-size));
+  --prompt-top: calc(5rem + var(--activity-orb-inset));
+  --orb-size: var(--hero-size);
+  --orb-top: var(--hero-top);
+  top: var(--orb-top);
+  width: var(--orb-size);
+  height: var(--orb-size);
   filter: drop-shadow(0 24px 46px rgb(143 70 48 / 15%));
+}
+
+.masil-orb-stage[data-mode="calligraphy-choice"] {
+  --orb-size: var(--choice-size);
+  --orb-top: var(--choice-top);
+}
+
+.masil-orb-stage[data-mode="prompt"] {
+  --orb-size: var(--activity-orb-size);
+  --orb-top: var(--prompt-top);
+}
+
+/* Match the board's caption column before it mounts. The error and support
+   screens use the centered prompt position. */
+.masil-shell[data-stage="home"] > .masil-orb-stage[data-target="prompt"],
+.masil-shell[data-stage="activity"][data-activity="janggi"]:not(:has(.masil-board-error)) > .masil-orb-stage {
+  --grid-width: min(100vw - 2 * var(--janggi-inset), var(--janggi-max-width));
+  --prompt-top: calc(50svh + 2.5rem - var(--activity-orb-size) - var(--orb-gap));
+  translate: calc(-50% + (var(--grid-width) - var(--janggi-caption-width)) / 2 * var(--orb-travel, 1));
+}
+
+/* In the lab the canvas is in normal flow below the 76px header. */
+.masil-orb-stage[data-showcase="true"] {
+  --orb-size: min(320px, 100svh - 440px, 36svh);
+  --orb-top: 0px;
+  --prompt-top: 8px;
+  margin-bottom: 20px;
+}
+
+.masil-orb-stage[data-target="calligraphy-choice"] {
+  --target-top: var(--choice-top);
+  --target-size: var(--choice-size);
+}
+
+.masil-orb-stage[data-target="prompt"] {
+  --target-top: var(--prompt-top);
+  --target-size: var(--activity-orb-size);
+}
+
+.masil-orb-stage[data-target] {
+  /* Scale the existing backing surface throughout the move. tan(atan2(y,x))
+     gives y/x even in browsers without CSS length division. */
+  --size-ratio: tan(atan2(var(--target-size), var(--orb-size)));
+  transform-origin: center top;
+  transform:
+    translateY(calc((var(--target-top) - var(--orb-top)) * var(--orb-travel)))
+    scale(calc(1 + (var(--size-ratio) - 1) * var(--orb-travel)));
 }
 
 .masil-orb-stage[data-presence="receiving"] {
@@ -202,7 +287,6 @@ body {
     infinite;
 }
 
-.masil-orb-layout-motion,
 .masil-orb-reaction {
   transform-origin: 50% 50%;
   will-change: transform;
@@ -227,8 +311,29 @@ body {
   animation-fill-mode: both;
 }
 
+.masil-home-copy,
+.masil-choice-copy {
+  overflow: auto;
+  bottom: 0;
+  padding-bottom: 16px;
+}
+
 .masil-home-copy {
   top: var(--masil-home-anchor);
+  container-type: inline-size;
+}
+
+/* Keep the example at the person's chosen text size when it wraps. */
+@container (max-width: 44rem) {
+  .masil-home-tip {
+    margin-top: 12px;
+    padding: 8px 16px;
+    border-radius: 24px;
+  }
+
+  .masil-home-tip-icon {
+    display: none;
+  }
 }
 
 .masil-balance {
@@ -268,7 +373,7 @@ button:not(:disabled),
 }
 
 .masil-copy-enter {
-  animation: masil-copy-arrive 880ms var(--masil-ease-out) both;
+  animation: masil-copy-arrive 340ms var(--masil-ease-out) both;
 }
 
 @keyframes masil-prompt-swap {
@@ -356,17 +461,9 @@ button:not(:disabled),
 }
 
 @keyframes masil-ambient-tide {
-  0% {
-    background-position: 46% 11%, 51% 57%, 46% 50%, 0 0;
-  }
-
-  52% {
-    background-position: 53% 17%, 46% 52%, 51% 48%, 0 0;
-  }
-
-  100% {
-    background-position: 48% 13%, 55% 61%, 48% 53%, 0 0;
-  }
+  0% { transform: translate(0, 0); }
+  52% { transform: translate(-1.2%, -1%); }
+  100% { transform: translate(-0.35%, -0.35%); }
 }
 
 @keyframes masil-cloth-wave {
@@ -390,17 +487,15 @@ button:not(:disabled),
   from {
     opacity: 0;
     transform: translateY(18px) scale(0.992);
-    filter: blur(7px);
   }
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
-    filter: blur(0);
   }
 }
 
 .masil-world-enter {
-  animation: masil-world-arrive 900ms var(--masil-ease-out) both;
+  animation: masil-world-arrive 360ms var(--masil-ease-out) both;
 }
 
 @keyframes masil-confirm-arrive {
@@ -434,25 +529,43 @@ button:not(:disabled),
 }
 
 .masil-shell:has(.masil-support-overlay) .masil-orb-stage {
-  visibility: hidden;
+  display: none;
 }
 
 @media (min-width: 40rem) and (min-height: 40rem) {
-  .masil-shell:has(.masil-support-overlay) .masil-orb-stage[data-mode="prompt"] {
-    visibility: visible;
+  .masil-shell:has(.masil-support-overlay) .masil-orb-stage[data-mode="prompt"]:not([hidden]) {
+    display: block;
   }
 
-  /* Center the card while reserving room above it for the 100px activity orb. */
+  /* The overlay already provides 1.5rem of top padding. */
   .masil-shell:has(.masil-orb-stage[data-mode="prompt"]) .masil-support-overlay {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(96px, 1fr) minmax(0, max-content) minmax(0, 1fr);
+    grid-template-rows: minmax(calc(var(--activity-orb-space) - 1.5rem), 1fr) minmax(0, max-content) minmax(0, 1fr);
     place-items: stretch center;
   }
 
   .masil-support-panel {
     grid-row: 2;
   }
+}
+
+button:focus-visible,
+a:focus-visible,
+textarea:focus-visible,
+[role="tab"]:focus-visible {
+  outline: 2px solid #883c2e;
+  outline-offset: 2px;
+}
+
+.masil-shell[data-motion-paused="true"]::before,
+.masil-shell[data-motion-paused="true"]::after,
+.masil-shell[data-motion-paused="true"] :is(.masil-ambient, .masil-orb-life, .masil-mic-active) {
+  animation-play-state: paused;
+}
+
+.masil-shell[data-motion-paused="true"] .masil-orb-canvas {
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -469,6 +582,6 @@ button:not(:disabled),
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
   }
 }

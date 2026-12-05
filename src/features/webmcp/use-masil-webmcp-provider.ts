@@ -26,6 +26,8 @@ export function useMasilWebMcpProvider(execute: MasilToolExecutor) {
 
       const modelContext = document.modelContext;
       if (!modelContext?.registerTool) {
+        // Offer setup help promptly, but keep discovering late-injected hosts.
+        if (attempt === 2) setStatus("demo");
         if (attempt < MAX_HOST_DISCOVERY_ATTEMPTS) {
           retryTimer = window.setTimeout(
             () => void start(attempt + 1),
@@ -33,7 +35,6 @@ export function useMasilWebMcpProvider(execute: MasilToolExecutor) {
           );
           return;
         }
-        setStatus("demo");
         return;
       }
 

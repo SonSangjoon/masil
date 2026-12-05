@@ -46,7 +46,7 @@ type SceneOutput = Surface | Target;
 
 export interface HeroFractalScene {
   readonly present: Effect;
-  readonly background: Draw;
+  readonly background: Draw | undefined;
   readonly orb: Draw;
   readonly orbGeometry: Geometry;
   readonly interior: Target;
@@ -106,7 +106,7 @@ export function createCameraControls(camera: Readonly<HeroFractalCamera>) {
 export async function createHeroFractalScene(
   gpu: Gpu,
   output: SceneOutput,
-  assets: HeroGlassAssets,
+  transparent: boolean,
   label = "homepage-light",
 ): Promise<HeroFractalScene> {
   const orbGeometry = geometry(
@@ -118,12 +118,14 @@ export async function createHeroFractalScene(
       blend: "premultiplied",
       label: `${label}-fractal-present`,
     }),
-    background: draw(gpu, {
-      shader: heroFractalBackgroundDrawWgsl,
-      vertices: 3,
-      depth: false,
-      label: `${label}-fractal-background`,
-    }),
+    background: transparent
+      ? undefined
+      : draw(gpu, {
+          shader: heroFractalBackgroundDrawWgsl,
+          vertices: 3,
+          depth: false,
+          label: `${label}-fractal-background`,
+        }),
     orb: draw(gpu, {
       shader: heroOrbMeshWgsl,
       geometry: orbGeometry,
@@ -150,7 +152,7 @@ export async function createHeroFractalScene(
 
   try {
     await Promise.all([
-      scene.background.compile(scene.interior),
+      scene.background?.compile(scene.interior),
       scene.orb.compile(scene.interior),
       scene.present.compile({ colors: [output.format] }),
     ]);
@@ -229,7 +231,7 @@ export function setHeroFractalSceneSettings(
   const reaction = Math.min(1, Math.max(-1, settings.reaction ?? 0));
   const reactionPhase = clamp01(settings.reactionPhase ?? 0);
 
-  scene.background.set({
+  scene.background?.set({
     params: {
       resolution,
       cameraPosition: position,
@@ -288,11 +290,10 @@ export function renderHeroFractalScene(
   output: SceneOutput,
   scene: HeroFractalScene,
   finalDebugDraws: readonly Draw[] = [],
-  transparent = false,
 ): void {
-  const clear: [number, number, number, number] = transparent
-    ? [0, 0, 0, 0]
-    : HERO_LIGHT_CLEAR;
+  const clear: [number, number, number, number] = scene.background
+    ? HERO_LIGHT_CLEAR
+    : [0, 0, 0, 0];
   frame(gpu, (currentFrame) => {
     currentFrame.pass(
       {
@@ -300,7 +301,7 @@ export function renderHeroFractalScene(
         clear,
       },
       (pass) => {
-        if (!transparent) pass.draw(scene.background);
+        if (scene.background) pass.draw(scene.background);
         pass.draw(scene.orb);
       },
     );

@@ -1,6 +1,6 @@
 import type GUI from "lil-gui";
 import type { Draw, Gpu, Surface } from "vgpu";
-import { frame, surface } from "vgpu";
+import { frame, init, surface } from "vgpu";
 import { perspectiveCamera } from "vgpu/scene";
 import type { HeroFractalDebugDraws } from "./hero-fractal-debug-draws";
 import { loadHeroGlassAssets, type HeroGlassAssets } from "./hero-glass-assets";
@@ -79,6 +79,7 @@ function copyBehaviorWeights(
 }
 
 interface RendererOptions {
+  readonly environment: Response;
   readonly canvas: HTMLCanvasElement;
   readonly debugControls?: boolean;
   readonly transparent?: boolean;
@@ -86,6 +87,7 @@ interface RendererOptions {
 
 interface Renderer {
   readonly ready: Promise<void>;
+  setMotionPaused(paused: boolean): void;
   setSphereMix(value: number): void;
   setVitality(value: number): void;
   setTransition(value: number): void;
@@ -294,16 +296,15 @@ export function createRenderer(options: RendererOptions): Renderer {
   let assets: HeroGlassAssets | undefined;
   let debugGui: GUI | undefined;
   let observer: ResizeObserver | undefined;
-  let resizeFrame = 0;
-  let materialFrame = 0;
-  let cameraFrame = 0;
-  let morphFrame = 0;
-  let orbFrame = 0;
+  let motionPaused = false;
+  let drawFrame = 0;
+  let needsResize = true;
+  let morphing = false;
   let morphStartTime = 0;
   let morphStartMix = HERO_FRACTAL_GLASS.sphereMix;
   let morphTargetMix = HERO_FRACTAL_GLASS.sphereMix;
   let morphDirection = 1;
-  const orbEpoch = performance.now();
+  let orbEpoch = performance.now();
   let orbTime = 0;
   let vitalityCurrent = 0.42;
   let vitalityTarget = 0.42;
@@ -395,16 +396,16 @@ export function createRenderer(options: RendererOptions): Renderer {
         params: {
           viewProjection: state.viewProjection,
           model: GLASS_MODEL_MATRIX,
-          meshMin: assets.meshMin,
-          meshMax: assets.meshMax,
+          meshMin: activeDebugDraws.glassMesh.meshMin,
+          meshMax: activeDebugDraws.glassMesh.meshMax,
         },
       });
       activeDebugDraws.fractalWireframe.set({
         params: {
           viewProjection: state.viewProjection,
           model: state.fractalModel,
-          meshMin: assets.fractalMeshMin,
-          meshMax: assets.fractalMeshMax,
+          meshMin: activeDebugDraws.fractalMesh.meshMin,
+          meshMax: activeDebugDraws.fractalMesh.meshMax,
           sphereMix: state.sphereMix,
           time: state.time,
         },
@@ -471,41 +472,10 @@ export function createRenderer(options: RendererOptions): Renderer {
       currentSurface,
       coreScene,
       finalDebugDraws,
-      options.transparent ?? false,
     );
   };
 
-  const renderHero = () => {
-    try {
-      drawHero();
-    } catch (error) {
-      fail(error);
-    }
-  };
-
-  const requestMaterialDraw = () => {
-    if (materialFrame) return;
-    materialFrame = requestAnimationFrame(() => {
-      materialFrame = 0;
-      renderHero();
-    });
-  };
-
-  const stopOrbAnimation = () => {
-    if (orbFrame) cancelAnimationFrame(orbFrame);
-    orbFrame = 0;
-  };
-
   const animateOrb = (time: number) => {
-    orbFrame = 0;
-    if (
-      disposed ||
-      morphFrame ||
-      morphTargetMix <= 0 ||
-      !isCanvasVisible ||
-      document.hidden
-    )
-      return;
     orbTime = (time - orbEpoch) * 0.001;
     vitalityCurrent += (vitalityTarget - vitalityCurrent) * 0.035;
     transitionCurrent += (transitionTarget - transitionCurrent) * 0.065;
@@ -550,25 +520,9 @@ export function createRenderer(options: RendererOptions): Renderer {
     if (Math.abs(formTarget - formCurrent) < 0.0005) {
       formCurrent = formTarget;
     }
-    renderHero();
-    orbFrame = requestAnimationFrame(animateOrb);
-  };
-
-  const requestOrbAnimation = () => {
-    if (
-      !orbFrame &&
-      !morphFrame &&
-      morphTargetMix > 0 &&
-      isCanvasVisible &&
-      !document.hidden
-    ) {
-      orbFrame = requestAnimationFrame(animateOrb);
-    }
   };
 
   const animateSphereMorph = (time: number) => {
-    morphFrame = 0;
-    if (disposed) return;
     const progress = Math.min(
       1,
       Math.max(0, (time - morphStartTime) / SPHERE_MORPH_DURATION_MS),
@@ -576,64 +530,37 @@ export function createRenderer(options: RendererOptions): Renderer {
     const easedProgress = 1 - (1 - progress) ** 4;
     glass.sphereMix =
       morphStartMix + (morphTargetMix - morphStartMix) * easedProgress;
-    if (glass.sphereMix > 0) orbTime = (time - orbEpoch) * 0.001;
-    renderHero();
-    if (progress < 1) {
-      morphFrame = requestAnimationFrame(animateSphereMorph);
-    } else {
-      requestOrbAnimation();
-    }
+    morphing = progress < 1;
   };
 
   const setSphereMix = (value: number) => {
     const nextMix = Math.min(1, Math.max(0, value));
-    if (nextMix === morphTargetMix && !morphFrame) return;
-    if (morphFrame) cancelAnimationFrame(morphFrame);
-    morphFrame = 0;
-    stopOrbAnimation();
+    if (nextMix === morphTargetMix) return;
     morphDirection = nextMix >= glass.sphereMix ? 1 : -1;
     morphStartMix = glass.sphereMix;
     morphTargetMix = nextMix;
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      glass.sphereMix = nextMix;
-      requestMaterialDraw();
-      requestOrbAnimation();
-      return;
-    }
-
     morphStartTime = performance.now();
-    morphFrame = requestAnimationFrame(animateSphereMorph);
+    morphing = !!coreScene && !motionPaused;
+    if (!morphing) glass.sphereMix = nextMix;
+    requestDraw();
   };
 
   const setVitality = (value: number) => {
     vitalityTarget = Math.min(1, Math.max(0, value));
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      vitalityCurrent = vitalityTarget;
-      requestMaterialDraw();
-      return;
-    }
-    requestOrbAnimation();
+    if (!coreScene || motionPaused) vitalityCurrent = vitalityTarget;
+    requestDraw();
   };
 
   const setTransition = (value: number) => {
     transitionTarget = Math.min(1, Math.max(0, value));
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      transitionCurrent = transitionTarget;
-      requestMaterialDraw();
-      return;
-    }
-    requestOrbAnimation();
+    if (!coreScene || motionPaused) transitionCurrent = transitionTarget;
+    requestDraw();
   };
 
   const setForm = (value: number) => {
     formTarget = Math.min(1, Math.max(0, value));
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      formCurrent = formTarget;
-      requestMaterialDraw();
-      return;
-    }
-    requestOrbAnimation();
+    if (!coreScene || motionPaused) formCurrent = formTarget;
+    requestDraw();
   };
 
   const setBehavior = (value: number) => {
@@ -643,31 +570,25 @@ export function createRenderer(options: RendererOptions): Renderer {
     behaviorStart = copyBehaviorWeights(behaviorCurrent);
     behaviorTarget = behaviorWeightsFor(nextIndex);
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      behaviorCurrent = copyBehaviorWeights(behaviorTarget);
-      behaviorTransitionActive = false;
-      requestMaterialDraw();
-      return;
-    }
-
     behaviorTransitionStartTime = performance.now();
-    behaviorTransitionActive = true;
-    requestOrbAnimation();
+    behaviorTransitionActive = !!coreScene && !motionPaused;
+    if (!behaviorTransitionActive) {
+      behaviorCurrent = copyBehaviorWeights(behaviorTarget);
+    }
+    requestDraw();
   };
 
   const react = (kind: "recoil" | "celebrate") => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (motionPaused) return;
     reactionDirection = kind === "recoil" ? -1 : 1;
     reactionDuration = kind === "recoil" ? 920 : 1220;
     reactionStartTime = performance.now();
     reactionValue = 0;
     reactionPhase = 0;
-    requestOrbAnimation();
+    requestDraw();
   };
 
   const animateCamera = () => {
-    cameraFrame = 0;
-    if (disposed) return;
     const lerp = Math.min(1, Math.max(0.001, cameraControls.mouseLerp));
     pointerCurrentX += (pointerTargetX - pointerCurrentX) * lerp;
     pointerCurrentY += (pointerTargetY - pointerCurrentY) * lerp;
@@ -675,17 +596,10 @@ export function createRenderer(options: RendererOptions): Renderer {
     const remainingY = Math.abs(pointerTargetY - pointerCurrentY);
     if (remainingX < 0.0001) pointerCurrentX = pointerTargetX;
     if (remainingY < 0.0001) pointerCurrentY = pointerTargetY;
-    if (!morphFrame && !orbFrame) renderHero();
-    if (remainingX >= 0.0001 || remainingY >= 0.0001) {
-      cameraFrame = requestAnimationFrame(animateCamera);
-    }
-  };
-
-  const requestCameraDraw = () => {
-    if (!cameraFrame) cameraFrame = requestAnimationFrame(animateCamera);
   };
 
   const onPointerMove = (event: PointerEvent) => {
+    if (motionPaused || !isCanvasVisible) return;
     if (event.pointerType && event.pointerType !== "mouse") return;
     pointerTargetX = Math.min(
       1,
@@ -695,48 +609,100 @@ export function createRenderer(options: RendererOptions): Renderer {
       1,
       Math.max(-1, (event.clientY / Math.max(window.innerHeight, 1)) * 2 - 1),
     );
-    requestCameraDraw();
+    requestDraw();
   };
 
   const resetPointer = () => {
     pointerTargetX = 0;
     pointerTargetY = 0;
-    requestCameraDraw();
+    requestDraw();
   };
 
   const onPointerOut = (event: PointerEvent) => {
     if (event.relatedTarget === null) resetPointer();
   };
 
-  const onDocumentVisibilityChange = () => {
-    if (document.hidden) stopOrbAnimation();
-    else requestOrbAnimation();
+  const setMotionPaused = (paused: boolean) => {
+    if (paused === motionPaused) return;
+    motionPaused = paused;
+    if (motionPaused) {
+      morphing = false;
+      glass.sphereMix = morphTargetMix;
+      vitalityCurrent = vitalityTarget;
+      transitionCurrent = transitionTarget;
+      formCurrent = formTarget;
+      behaviorCurrent = copyBehaviorWeights(behaviorTarget);
+      behaviorTransitionActive = false;
+      reactionDuration = reactionValue = reactionPhase = 0;
+      pointerTargetX = pointerCurrentX;
+      pointerTargetY = pointerCurrentY;
+    } else {
+      orbEpoch = performance.now() - orbTime * 1000;
+    }
+    requestDraw();
   };
 
-  const resizeAndDraw = () => {
-    resizeFrame = 0;
-    if (disposed || !canvasSurface) return;
+  const resize = (output: Surface, scene: HeroFractalScene) => {
+    // Layout size is stable during CSS transforms. Read it only on resize
+    // and keep the surface and multisampled target at the same resolution.
+    const { clientWidth, clientHeight } = options.canvas;
+    if (!clientWidth || !clientHeight) return false;
+    const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+    const width = Math.round(clientWidth * dpr);
+    const height = Math.round(clientHeight * dpr);
+    if (width !== output.size[0] || height !== output.size[1]) {
+      output.resize([width, height]);
+      resizeHeroFractalScene(scene, output.size);
+    }
+    needsResize = false;
+    return true;
+  };
+
+  const cameraMoving = () =>
+    pointerTargetX !== pointerCurrentX || pointerTargetY !== pointerCurrentY;
+
+  // A resize, a pointer move and a presence update can all arrive together.
+  // Apply them before a single submission. With reduced motion, draw only
+  // when something changes and leave the last full-detail frame in place.
+  const render = (time: number) => {
+    drawFrame = 0;
+    if (disposed || !coreScene || !canvasSurface || !isCanvasVisible || document.hidden) {
+      return;
+    }
     try {
-      // clientWidth/clientHeight stay in layout pixels while the hero Orb is
-      // scaled during a connected activity transition. Using the transformed
-      // bounding rect here would resize the GPU surface as the Orb expands.
-      const width = options.canvas.clientWidth || options.canvas.offsetWidth;
-      const height = options.canvas.clientHeight || options.canvas.offsetHeight;
-      if (width <= 0 || height <= 0) return;
-      const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
-      canvasSurface.resize([
-        Math.max(1, Math.round(width * dpr)),
-        Math.max(1, Math.round(height * dpr)),
-      ]);
-      if (coreScene) resizeHeroFractalScene(coreScene, canvasSurface.size);
+      if (needsResize && !resize(canvasSurface, coreScene)) return;
+      if (!motionPaused) {
+        if (morphing) animateSphereMorph(time);
+        if (cameraMoving()) animateCamera();
+        if (glass.sphereMix > 0) animateOrb(time);
+      }
       drawHero();
+      if (!motionPaused && (morphing || morphTargetMix > 0 || cameraMoving())) {
+        requestDraw();
+      }
     } catch (error) {
       fail(error);
     }
   };
 
+  const requestDraw = () => {
+    if (!drawFrame && !disposed && coreScene && isCanvasVisible && !document.hidden) {
+      drawFrame = requestAnimationFrame(render);
+    }
+  };
+
+  const updateVisibility = () => {
+    if (!isCanvasVisible || document.hidden) {
+      cancelAnimationFrame(drawFrame);
+      drawFrame = 0;
+    } else {
+      requestDraw();
+    }
+  };
+
   const requestResize = () => {
-    if (!resizeFrame) resizeFrame = requestAnimationFrame(resizeAndDraw);
+    needsResize = true;
+    requestDraw();
   };
 
   const onWindowResize = () => {
@@ -748,11 +714,7 @@ export function createRenderer(options: RendererOptions): Renderer {
   const dispose = () => {
     if (disposed) return;
     disposed = true;
-    if (resizeFrame) cancelAnimationFrame(resizeFrame);
-    if (materialFrame) cancelAnimationFrame(materialFrame);
-    if (cameraFrame) cancelAnimationFrame(cameraFrame);
-    if (morphFrame) cancelAnimationFrame(morphFrame);
-    if (orbFrame) cancelAnimationFrame(orbFrame);
+    cancelAnimationFrame(drawFrame);
     abort.abort();
     observer?.disconnect();
     visibilityObserver?.disconnect();
@@ -760,10 +722,7 @@ export function createRenderer(options: RendererOptions): Renderer {
     window.removeEventListener("pointermove", onPointerMove);
     window.removeEventListener("pointerout", onPointerOut);
     window.removeEventListener("blur", resetPointer);
-    document.removeEventListener(
-      "visibilitychange",
-      onDocumentVisibilityChange,
-    );
+    document.removeEventListener("visibilitychange", updateVisibility);
     debugGui?.destroy();
     gpu?.dispose();
   };
@@ -784,8 +743,6 @@ export function createRenderer(options: RendererOptions): Renderer {
     const guiModulePromise = options.debugControls
       ? import("lil-gui")
       : undefined;
-    const { init } = await import("vgpu");
-    if (disposed) return;
     const nextGpu = await init();
     if (disposed) {
       nextGpu.dispose();
@@ -796,41 +753,36 @@ export function createRenderer(options: RendererOptions): Renderer {
       alphaMode: options.transparent ? "premultiplied" : "opaque",
       clearColor: options.transparent ? [0, 0, 0, 0] : HERO_LIGHT_CLEAR,
       dpr: [1, 2],
+      autoResize: false,
     });
-    const loadedAssets = await loadHeroGlassAssets(gpu, abort.signal);
+    const [loadedAssets, loadedScene] = await Promise.all([
+      loadHeroGlassAssets(gpu, options.environment, abort.signal),
+      createHeroFractalScene(gpu, canvasSurface, options.transparent ?? false),
+    ]);
     if (disposed) return;
     assets = loadedAssets;
-    const loadedScene = await createHeroFractalScene(
-      gpu,
-      canvasSurface,
-      assets,
-      "homepage-light",
-    );
-    if (disposed) return;
-    coreScene = loadedScene;
     if (options.debugControls) {
       const { createHeroFractalDebugDraws } = await import(
         "./hero-fractal-debug-draws"
       );
       if (disposed) return;
-      draws = await createHeroFractalDebugDraws(gpu, canvasSurface, assets);
+      draws = await createHeroFractalDebugDraws(gpu, canvasSurface, abort.signal);
     }
     if (disposed) return;
+    coreScene = loadedScene;
     observer = new ResizeObserver(requestResize);
     observer.observe(options.canvas);
     visibilityObserver = new IntersectionObserver(([entry]) => {
       isCanvasVisible = entry?.isIntersecting ?? false;
-      if (isCanvasVisible) requestOrbAnimation();
-      else stopOrbAnimation();
+      updateVisibility();
     });
     visibilityObserver.observe(options.canvas);
     window.addEventListener("resize", onWindowResize);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerout", onPointerOut);
     window.addEventListener("blur", resetPointer);
-    document.addEventListener("visibilitychange", onDocumentVisibilityChange);
-    resizeAndDraw();
-    requestOrbAnimation();
+    document.addEventListener("visibilitychange", updateVisibility);
+    render(performance.now());
     if (guiModulePromise) {
       const { default: GuiConstructor } = await guiModulePromise;
       if (disposed) return;
@@ -843,7 +795,7 @@ export function createRenderer(options: RendererOptions): Renderer {
         glass,
         floorAo,
         debug,
-        requestMaterialDraw,
+        requestDraw,
       );
     }
   };
@@ -856,6 +808,7 @@ export function createRenderer(options: RendererOptions): Renderer {
 
   return {
     ready,
+    setMotionPaused,
     setSphereMix,
     setVitality,
     setTransition,

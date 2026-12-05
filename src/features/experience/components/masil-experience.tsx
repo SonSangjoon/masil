@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState, useLayoutEffect } from "react";
+import { Pause, Play } from "lucide-react";
+import { AutomaticMotionPaused } from "../use-rotating-prompt";
 
 import {
   MASIL_AGENT_BROWSER_CONTROL_FALLBACK,
@@ -55,9 +57,6 @@ export function MasilExperience() {
     webMcpDrawerView,
     setWebMcpDrawerView,
     worldTransitionRef,
-    transitionProgress,
-    orbTransitionOrigin,
-    handleTransitionProgress,
   } = useExperience();
   const {
     calligraphyCanvasRef,
@@ -117,12 +116,20 @@ export function MasilExperience() {
     [executeTool],
   );
 
+  const [motionPaused, setMotionPaused] = useState(false);
+  const activityFocus = useRef<HTMLElement | null>(null);
+  const stage = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (session.stage === "home") activityFocus.current = null;
+    if (session.stage !== "activity" || !stage.current) return;
+    const previous = activityFocus.current;
+    if (previous?.isConnected) previous.focus({ preventScroll: true });
+    if (document.activeElement !== previous)
+      stage.current.focus({ preventScroll: true });
+  }, [session.stage, session.activity]);
+
   const isHome = session.stage === "home";
   const isWebMcpConnected = webMcpStatus === "connected";
-  const isFluidTransition = transitionProgress > 0;
-  const isHomeToActivityTransition =
-    isFluidTransition && (isHome || orbTransitionOrigin === "home");
-  const orbIsHero = isHome || isHomeToActivityTransition;
   const isCalligraphyChoice =
     session.activity === "calligraphy" && !session.calligraphy.character;
   const isCalligraphyWriting =
@@ -148,15 +155,27 @@ export function MasilExperience() {
         delayMs: 1050,
       }
     : null;
-  const orbMood = orbIsHero
-    ? "idle"
-    : session.activity === "janggi"
-      ? "janggi"
-      : "ink";
   const visibleCaption = localizeSystemCaption(session.caption, language);
+  const pauseLabel =
+    language === "ko" ? "자동 움직임 멈추기" : "Pause automatic motion";
+  const resumeLabel =
+    language === "ko" ? "자동 움직임 다시 시작" : "Resume automatic motion";
+  const activityLabel =
+    session.activity === "janggi"
+      ? language === "ko"
+        ? "장기"
+        : "Janggi"
+      : language === "ko"
+        ? "서예"
+        : "Calligraphy";
   return (
-    <>
+    <AutomaticMotionPaused
+      value={
+        motionPaused || suspended || (!isHome && session.stage !== "activity")
+      }
+    >
       <main
+        data-motion-paused={motionPaused}
         className="masil-shell relative min-h-[100svh] overflow-hidden bg-[#f7f4ed] text-[#171513]"
         data-testid="masil-flow-demo"
         data-stage={session.stage}
@@ -177,22 +196,40 @@ export function MasilExperience() {
         data-webmcp-agent-routing-hint={MASIL_AGENT_ROUTING_HINT}
         data-webmcp-agent-hint={MASIL_WEBMCP_AGENT_HINT}
       >
+        {isHome && <div aria-hidden="true" className="masil-ambient" />}
         <MasilWorldTransition
           ref={worldTransitionRef}
-          onProgress={handleTransitionProgress}
-        />
-        <GlassOrbScene
-          calligraphyWriting={isCalligraphyWriting}
-          connected={isWebMcpConnected}
-          form="body"
-          language={language}
-          mood={orbMood}
-          presence={presence}
-          reaction={orbReaction}
-          mode={orbIsHero ? "hero" : orbRestingMode}
-          transitionTargetMode={orbRestingMode}
-          transitionProgress={isFluidTransition ? transitionProgress : 0}
-        />
+          motionPaused={motionPaused}
+        >
+          {({ progress, destination }) => {
+            const hero = isHome || Boolean(destination);
+            return (
+              <GlassOrbScene
+                motionPaused={motionPaused}
+                calligraphyWriting={isCalligraphyWriting}
+                connected={isWebMcpConnected}
+                form="body"
+                language={language}
+                mood={
+                  hero
+                    ? "idle"
+                    : session.activity === "janggi"
+                      ? "janggi"
+                      : "ink"
+                }
+                presence={presence}
+                reaction={orbReaction}
+                mode={hero ? "hero" : orbRestingMode}
+                transitionTargetMode={
+                  isHome && destination === "calligraphy"
+                    ? "calligraphy-choice"
+                    : orbRestingMode
+                }
+                transitionProgress={progress}
+              />
+            );
+          }}
+        </MasilWorldTransition>
 
         {isHome ? (
           <HomeScreen
@@ -207,15 +244,24 @@ export function MasilExperience() {
           />
         ) : (
           <section
-            className="masil-world-enter relative z-10 h-[100svh] pt-20"
+            ref={stage}
+            tabIndex={-1}
+            aria-label={activityLabel}
+            className="masil-world-enter relative z-10 h-[100svh] pt-20 outline-none"
             style={{ minHeight: MIN_DESKTOP_HEIGHT }}
             data-testid={`stage-${session.stage}`}
           >
             {/* Keep the board or canvas mounted and sized during support. */}
             <div
+              onFocusCapture={(event) => {
+                activityFocus.current = event.target;
+              }}
               className="contents inert:invisible"
               inert={session.stage !== "activity"}
             >
+              {!isCalligraphyChoice && (
+                <h1 className="sr-only">{activityLabel}</h1>
+              )}
               <ActivityWorld
                 paused={suspended || session.stage !== "activity"}
                 activity={session.activity ?? "calligraphy"}
@@ -303,31 +349,47 @@ export function MasilExperience() {
       </main>
 
       <header
-        className="masil-topbar pointer-events-none fixed inset-x-0 top-0 z-[200] flex h-20 items-center justify-between px-4 sm:px-8 lg:px-10"
+        className="masil-topbar pointer-events-none fixed inset-x-0 top-0 z-[200] flex h-20 items-center justify-between px-[40px]"
         onPointerDown={(event) => event.stopPropagation()}
       >
-        <button
-          type="button"
-          className="group pointer-events-auto -ml-2 flex h-11 items-center gap-3 rounded-xl px-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b65f49]/25 focus-visible:ring-offset-2"
-          onClick={() =>
-            void executeTool(
-              "masil_go_home",
-              { personConfirmed: true },
-              "person",
-            )
-          }
-          aria-label={language === "ko" ? "MASIL 처음 화면" : "MASIL home"}
-        >
-          <span className="text-[0.92rem] font-semibold tracking-[0.32em] text-[#ad5541] transition-colors group-hover:text-[#914431]">
-            MASIL
-          </span>
-          <span
-            aria-hidden="true"
-            className="hidden border-l border-black/[0.08] pl-3 text-[0.7rem] leading-none font-medium tracking-[-0.01em] text-[#776f68] md:inline"
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            className="group pointer-events-auto -ml-2 flex h-11 items-center gap-3 rounded-xl px-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b65f49]/25 focus-visible:ring-offset-2"
+            onClick={() =>
+              void executeTool(
+                "masil_go_home",
+                { personConfirmed: true },
+                "person",
+              )
+            }
+            aria-label={language === "ko" ? "MASIL 처음 화면" : "MASIL home"}
           >
-            {language === "ko" ? "함께 여는 생활" : "Everyday, together"}
-          </span>
-        </button>
+            <span className="text-[0.92rem] font-semibold tracking-[0.32em] text-[#9a4938] transition-colors group-hover:text-[#914431]">
+              MASIL
+            </span>
+            <span
+              aria-hidden="true"
+              className="masil-tagline hidden border-l border-black/[0.08] pl-3 text-[0.7rem] leading-none font-medium tracking-[-0.01em] text-[#675f58] md:inline"
+            >
+              {language === "ko" ? "함께 여는 생활" : "Everyday, together"}
+            </span>
+          </button>
+          <button
+            className="pointer-events-auto grid size-[40px] shrink-0 place-items-center rounded-full text-[#655d57] hover:bg-black/5 motion-reduce:hidden"
+            type="button"
+            aria-label={pauseLabel}
+            aria-pressed={motionPaused}
+            title={motionPaused ? resumeLabel : pauseLabel}
+            onClick={() => setMotionPaused((paused) => !paused)}
+          >
+            {motionPaused ? (
+              <Play size={17} aria-hidden="true" />
+            ) : (
+              <Pause size={17} aria-hidden="true" />
+            )}
+          </button>
+        </div>
 
         <MasilHeaderControls
           language={language}
@@ -351,6 +413,6 @@ export function MasilExperience() {
           testId="open-event-log"
         />
       </header>
-    </>
+    </AutomaticMotionPaused>
   );
 }

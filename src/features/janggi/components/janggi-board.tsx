@@ -2,6 +2,7 @@
 
 import {
   useCallback,
+  useContext,
   useEffect,
   useRef,
   useState,
@@ -10,7 +11,7 @@ import {
 
 import {
   createJanggiRenderer,
-  projectJanggiPoint,
+  createJanggiProjection,
   type JanggiVisualState,
 } from "@/features/janggi/runtime/renderer";
 import {
@@ -23,6 +24,7 @@ import {
   type JanggiPieceKind,
 } from "@/features/janggi/model/game";
 import { Button } from "@/components/ui/button";
+import { AutomaticMotionPaused } from "@/features/experience/use-rotating-prompt";
 import styles from "./janggi-board.module.css";
 
 type Language = "ko" | "en";
@@ -77,15 +79,18 @@ function VgpuJanggiBoard({
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
+  const firstDestination = useRef<HTMLButtonElement>(null);
+  const keyboardSelection = useRef(false);
   const rendererRef = useRef<ReturnType<typeof createJanggiRenderer> | null>(
     null,
   );
-  const animationRef = useRef({ moveId: "", sawMotion: false });
+  const motionPaused = useContext(AutomaticMotionPaused);
   const dragRef = useRef<PieceDrag | null>(null);
   const suppressClickRef = useRef(false);
   const [size, setSize] = useState({ width: 640, height: 640 });
   const [ready, setReady] = useState(false);
   const [visualState, setVisualState] = useState<JanggiVisualState>({
+    move: null,
     cameraFocus: 0,
     moveProgress: 0,
   });
@@ -96,8 +101,15 @@ function VgpuJanggiBoard({
   const [personMovePending, setPersonMovePending] = useState(false);
   const selectedPieceId =
     selection?.moveNumber === game.moveNumber ? selection.pieceId : null;
+  useEffect(() => {
+    if (keyboardSelection.current) {
+      firstDestination.current?.focus({ preventScroll: true });
+      keyboardSelection.current = false;
+    }
+  }, [selection]);
   const moveAnimating =
-    moveState === "moved" && visualState.moveProgress < 0.999;
+    moveState === "moved" &&
+    (visualState.move !== activeMove || visualState.moveProgress < 1);
   const interactionEnabled =
     ready &&
     game.status !== "checkmate" &&
@@ -170,39 +182,23 @@ function VgpuJanggiBoard({
   }, [paused]);
 
   useEffect(() => {
-    if (moveState !== "moved" || !activeMove) {
-      animationRef.current = { moveId: "", sawMotion: false };
-      return;
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () =>
+      rendererRef.current?.setMotionPaused(motionPaused || preference.matches);
+    update();
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, [motionPaused]);
+
+  useEffect(() => {
+    // A reduced-motion move may have only one frame. Match the exact move
+    // that the renderer submitted, even after a reset reuses the same ID.
+    if (moveState === "moved" && activeMove && !moveAnimating) {
+      onMoveAnimationComplete?.(activeMove.id);
     }
+  }, [activeMove, moveState, onMoveAnimationComplete, moveAnimating]);
 
-    if (animationRef.current.moveId !== activeMove.id) {
-      // A new move can render once with the previous move's final progress.
-      // Require one frame from the new animation before reporting completion.
-      animationRef.current = { moveId: activeMove.id, sawMotion: false };
-      return;
-    }
-
-    if (visualState.moveProgress < 0.999) {
-      animationRef.current.sawMotion = true;
-      return;
-    }
-
-    if (!animationRef.current.sawMotion) return;
-    animationRef.current.sawMotion = false;
-    onMoveAnimationComplete?.(activeMove.id);
-  }, [activeMove, moveState, onMoveAnimationComplete, visualState.moveProgress]);
-
-  const projected = (col: number, row: number, lift = 0) =>
-    projectJanggiPoint({
-      width: size.width,
-      height: size.height,
-      col,
-      row,
-      lift,
-      cameraFocus: visualState.cameraFocus,
-      move: activeMove,
-      moveProgress: visualState.moveProgress,
-    });
+  const projected = createJanggiProjection(size.width, size.height, visualState);
 
   const commitPersonMove = useCallback(
     async (pieceId: string, destination: JanggiGridPoint) => {
@@ -342,12 +338,19 @@ function VgpuJanggiBoard({
       data-janggi-active-to={
         activeMove ? `${activeMove.to.row},${activeMove.to.col}` : ""
       }
+      tabIndex={-1}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !selectedPiece) return;
+        event.stopPropagation();
+        boardRef.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
+        setSelection(null);
+      }}
       onClick={() => setSelection(null)}
     >
       <div className="pointer-events-none absolute inset-x-[12%] bottom-[5%] h-[17%] rounded-[50%] bg-[#8d6b45]/14 blur-3xl" />
       <canvas
         ref={canvasRef}
-        className={`pointer-events-none absolute inset-0 block h-full w-full bg-transparent transition-opacity duration-700 ${
+        className={`pointer-events-none absolute inset-0 block h-full w-full bg-transparent transition-opacity duration-150 ${
           ready ? "opacity-100" : "opacity-0"
         }`}
         aria-hidden="true"
@@ -386,14 +389,15 @@ function VgpuJanggiBoard({
                   }}
                   aria-label={
                     language === "ko"
-                      ? `${describeJanggiPiece(piece)} 선택`
-                      : `Select ${describeJanggiPiece(piece, "en")}`
+                      ? `${describeJanggiPiece(piece)} 선택, ${piece.row}행 ${piece.col}열`
+                      : `Select ${describeJanggiPiece(piece, "en")}, row ${piece.row}, column ${piece.col}`
                   }
                   aria-pressed={isSelected}
                   data-testid={`janggi-piece-${piece.id}`}
                   onClick={(event) => {
                     event.stopPropagation();
                     if (suppressClickRef.current) return;
+                    keyboardSelection.current = event.detail === 0;
                     setSelection({
                       pieceId: piece.id,
                       moveNumber: game.moveNumber,
@@ -409,7 +413,7 @@ function VgpuJanggiBoard({
         : null}
 
       {interactionEnabled && selectedPiece
-        ? legalDestinations.map((destination) => {
+        ? legalDestinations.map((destination, index) => {
             const point = projected(
               destination.col,
               destination.row,
@@ -417,6 +421,7 @@ function VgpuJanggiBoard({
             );
             return (
               <Button
+                ref={index === 0 ? firstDestination : undefined}
                 key={`destination-${destination.row}-${destination.col}`}
                 type="button"
                 variant="ghost"
@@ -435,6 +440,7 @@ function VgpuJanggiBoard({
                 data-testid={`janggi-destination-${destination.row}-${destination.col}`}
                 onClick={(event) => {
                   event.stopPropagation();
+                  if (event.detail === 0) boardRef.current?.focus({ preventScroll: true });
                   void commitPersonMove(selectedPiece.id, destination);
                 }}
               >
@@ -479,7 +485,7 @@ export function JanggiBoard({
         role="status"
         data-testid="janggi-vgpu-board"
         data-janggi-turn={game.turn}
-        className="mx-auto flex h-full max-w-xl flex-col items-center justify-center gap-4 px-6 text-center"
+        className="masil-board-error mx-auto flex h-full max-w-xl flex-col items-center justify-center gap-4 px-6 pt-[var(--activity-orb-space)] text-center"
       >
         <h2 className="masil-balance text-3xl font-medium tracking-tight">
           {language === "ko"
@@ -511,7 +517,7 @@ export function JanggiBoard({
           />
         </div>
 
-        <aside className="col-start-2 row-start-2 self-start text-center">
+        <aside aria-live="polite" aria-atomic="true" className="col-start-2 row-start-2 self-start text-center">
           <h2 className="masil-balance text-[clamp(1.45rem,2.8vw,2.55rem)] leading-[1.16] font-medium tracking-[-0.06em] text-[#1d1a18]">
             {moveState === "moved" && movedName
               ? language === "ko"

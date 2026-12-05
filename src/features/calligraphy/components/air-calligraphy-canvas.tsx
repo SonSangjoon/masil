@@ -282,7 +282,7 @@ export const AirCalligraphyCanvas = forwardRef<
     <div className="relative isolate h-full min-h-0 overflow-hidden bg-[#f8f4ed]">
       <div
         ref={referenceStageRef}
-        className="pointer-events-none absolute inset-x-[7%] top-[6.5rem] bottom-[8.75rem] z-0 grid grid-cols-1 grid-rows-1 place-items-center [container-type:size]"
+        className="pointer-events-none absolute inset-x-[7%] top-[var(--activity-orb-space)] bottom-[var(--calligraphy-caption-space)] z-0 grid grid-cols-1 grid-rows-1 place-items-center [container-type:size]"
         data-testid="calligraphy-reference-stage"
       >
         {referenceImageUrl && failedReferenceUrl !== referenceImageUrl ? (
@@ -357,8 +357,8 @@ export const AirCalligraphyCanvas = forwardRef<
         }}
       />
 
-      <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 p-5 sm:p-7">
-        <div className="inline-flex h-10 items-center gap-2 text-base font-medium text-[#5f5852]">
+      <div className="absolute inset-x-0 top-0 z-20 grid min-h-[100px] grid-cols-2 items-center gap-[calc(var(--activity-orb-size)+64px)] px-[28px]">
+        <div className="inline-flex min-h-10 items-center gap-2 text-base leading-tight font-medium text-[#5f5852]">
           {mode === "idle" || mode === "requesting" ? (
             <Camera aria-hidden="true" className="size-4 animate-pulse text-[#b75e49]" />
           ) : mode === "hand" ? (
@@ -383,11 +383,11 @@ export const AirCalligraphyCanvas = forwardRef<
                 : "Press and draw · release to pause"}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-end gap-[8px]">
           {mode === "idle" && onRequestCamera ? (
             <Button
               type="button"
-              className="h-11 rounded-full bg-[#211c19] px-5 text-base font-medium text-[#fffaf5] hover:bg-[#352a25]"
+              className="h-auto min-h-11 shrink gap-[8px] rounded-full bg-[#211c19] px-[20px] text-base leading-tight font-medium whitespace-normal text-[#fffaf5] hover:bg-[#352a25]"
               onClick={onRequestCamera}
             >
               <Camera aria-hidden="true" className="mr-1 size-4" />
@@ -401,7 +401,7 @@ export const AirCalligraphyCanvas = forwardRef<
               type="button"
               size="icon-sm"
               variant="outline"
-              className="size-10 rounded-full border-transparent bg-transparent shadow-none hover:bg-black/[0.035]"
+              className="size-[min(2.5rem,48px)] rounded-full border-transparent bg-transparent shadow-none hover:bg-black/[0.035]"
               onClick={onStopCamera ?? stopHands}
               aria-label={language === "ko" ? "카메라 끄기" : "Turn camera off"}
             >
@@ -412,7 +412,7 @@ export const AirCalligraphyCanvas = forwardRef<
             type="button"
             size="icon-sm"
             variant="outline"
-            className="size-10 rounded-full border-transparent bg-transparent shadow-none hover:bg-black/[0.035]"
+            className="size-[min(2.5rem,48px)] rounded-full border-transparent bg-transparent shadow-none hover:bg-black/[0.035]"
             onClick={onClear ?? clear}
             aria-label={language === "ko" ? "서예 지우기" : "Clear calligraphy"}
           >

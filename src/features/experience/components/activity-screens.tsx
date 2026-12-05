@@ -1,6 +1,7 @@
 import { Mic } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useEffect, useState, type RefObject } from "react";
+import type { RefObject } from "react";
+import { useRotatingPromptIndex } from "../use-rotating-prompt";
 
 import { CalligraphyCharacterPrompt } from "@/features/calligraphy/components/character-prompt";
 import type { AirCalligraphyCanvasHandle } from "@/features/calligraphy/components/air-calligraphy-canvas";
@@ -123,20 +124,21 @@ export function HomeScreen({
 
   return (
     <section className="relative z-10 min-h-[100svh] px-5 pt-20 text-center sm:px-8">
-      <div className="masil-home-copy masil-copy-enter absolute inset-x-8 mx-auto flex flex-col items-center">
-        <p
+      <div className="masil-home-copy masil-copy-enter absolute inset-x-8 mx-auto max-h-[calc(100svh-var(--masil-home-anchor))] flex flex-col items-center">
+        <h1
+          aria-live="polite"
           className={
             MASIL_HOME_CONTEXT_CLASS +
-            " masil-balance max-h-[calc(100svh-var(--masil-home-anchor)-7.5rem)] max-w-5xl overflow-y-auto wrap-anywhere text-[#655d57]"
+            " masil-balance max-w-5xl wrap-anywhere text-[#655d57]"
           }
         >
           {headline}
-        </p>
+        </h1>
         {connected ? (
           <HomePrompt language={language} presence={presence} />
         ) : !checking ? (
           <>
-            <p className="masil-balance mt-4 max-w-[32rem] text-[0.9rem] leading-6 tracking-[-0.015em] text-[#746c66] sm:text-[0.96rem]">
+            <p className="masil-balance mt-4 max-w-[32rem] text-[0.9rem] leading-6 tracking-[-0.015em] text-[#655e58] sm:text-[0.96rem]">
               {language === "ko"
                 ? "ChatGPT에서는 링크만 열면 되고, Chrome은 처음 한 번만 설정하면 돼요."
                 : "Open the link in ChatGPT, or complete a one-time setup in Chrome."}
@@ -251,17 +253,9 @@ function HomePrompt({
 }) {
   const active = presence !== "ready" && presence !== "connected";
   const isRotatingPrompt = presence === "ready";
-  const [promptIndex, setPromptIndex] = useState(0);
-
-  useEffect(() => {
-    if (!isRotatingPrompt) return;
-    const timer = window.setInterval(() => {
-      setPromptIndex(
-        (current) => (current + 1) % AGENT_PROMPTS[language].length,
-      );
-    }, AGENT_PROMPT_INTERVAL_MS);
-    return () => window.clearInterval(timer);
-  }, [isRotatingPrompt, language]);
+  const promptIndex = useRotatingPromptIndex(
+    AGENT_PROMPTS[language].length, AGENT_PROMPT_INTERVAL_MS, isRotatingPrompt,
+  );
 
   const prompt = AGENT_PROMPTS[language][promptIndex];
   const promptPrefix = language === "ko" ? "에이전트에게" : "Ask your Agent to";
@@ -269,15 +263,12 @@ function HomePrompt({
 
   return (
     <div
-      className={`mt-5 inline-flex w-full items-center justify-center gap-3 rounded-full border border-black/[0.055] bg-white/64 px-5 py-3 shadow-[0_18px_52px_rgba(76,52,39,0.1)] backdrop-blur-md ${language === "ko" ? "max-w-[44rem]" : "max-w-[38rem]"}`}
-      role="heading"
-      aria-level={1}
-      aria-live={isRotatingPrompt ? "off" : "polite"}
-      aria-label={prompt.announcement}
+      className={`masil-home-tip mt-5 inline-flex w-full items-center justify-center gap-3 rounded-full border border-black/[0.055] bg-white/64 px-5 py-3 shadow-[0_18px_52px_rgba(76,52,39,0.1)] backdrop-blur-md ${language === "ko" ? "max-w-[44rem]" : "max-w-[38rem]"}`}
     >
+      <span className="sr-only">{prompt.announcement}</span>
       <span
         aria-hidden="true"
-        className={`grid size-14 shrink-0 place-items-center rounded-full border border-[#b65f49]/10 bg-[#b65f49]/[0.08] text-[#a44f3b] ${active ? "masil-mic-active" : ""}`}
+        className={`masil-home-tip-icon grid size-14 shrink-0 place-items-center rounded-full border border-[#b65f49]/10 bg-[#b65f49]/[0.08] text-[#a44f3b] ${active ? "masil-mic-active" : ""}`}
       >
         <Mic className="size-7" strokeWidth={1.8} />
       </span>
@@ -286,7 +277,7 @@ function HomePrompt({
         className="relative block min-w-0 text-[1.55rem] leading-[1.28] font-medium tracking-[-0.04em] text-[#2b2724]"
       >
         {isRotatingPrompt ? (
-          <span className="flex min-w-0 items-center justify-center gap-2">
+          <span className="flex min-w-0 flex-wrap items-center justify-center gap-2">
             <span className="shrink-0 whitespace-nowrap text-[#5f5751]">
               {promptPrefix}
             </span>
@@ -328,12 +319,12 @@ export function AgentSceneCaption({
 }) {
   const active = presence !== "ready" && presence !== "connected";
   return (
-    <div className="pointer-events-none absolute inset-x-8 bottom-5 z-40 flex justify-center">
+    <div className="pointer-events-none absolute inset-x-8 bottom-[20px] z-40 flex justify-center">
       <div
         role="status"
         lang={language}
         aria-label={caption}
-        className="flex max-w-4xl items-center gap-3 rounded-3xl border border-black/[0.055] bg-white/70 p-2 pr-5 text-[#5f5751] shadow-[0_14px_42px_rgba(76,52,39,0.07)] backdrop-blur-md"
+        className="flex min-w-0 max-w-4xl items-center gap-3 rounded-3xl border border-black/[0.055] bg-white/70 p-[8px] pr-5 text-[#5f5751] shadow-[0_14px_42px_rgba(76,52,39,0.07)] backdrop-blur-md"
       >
         <span
           aria-hidden="true"
@@ -342,8 +333,7 @@ export function AgentSceneCaption({
           <Mic className="size-4" strokeWidth={1.8} />
         </span>
         <span
-          aria-hidden="true"
-          className="min-w-0 text-base leading-[1.375] text-balance wrap-anywhere"
+          className="pointer-events-auto max-h-[calc(var(--calligraphy-caption-space)-50px)] min-w-0 overflow-y-auto text-base leading-[1.375] text-balance wrap-anywhere"
         >
           {caption}
         </span>

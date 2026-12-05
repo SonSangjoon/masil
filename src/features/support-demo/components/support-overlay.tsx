@@ -66,7 +66,7 @@ export function SupportOverlay({
         role="dialog"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`masil-support-panel max-h-[calc(100svh-128px)] w-full overflow-y-auto overscroll-contain rounded-[1.8rem] border border-white/70 bg-[#fbf9f4]/96 shadow-[0_32px_110px_rgba(40,28,21,0.24)] break-keep [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-[#92503f] ${
+        className={`masil-support-panel max-h-full w-full overflow-y-auto overscroll-contain rounded-[1.8rem] border border-white/70 bg-[#fbf9f4]/96 shadow-[0_32px_110px_rgba(40,28,21,0.24)] break-keep [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-[#92503f] ${
           wide ? "max-w-[1040px]" : "max-w-[808px]"
         }`}
         data-testid={`support-${session.stage}`}
@@ -85,7 +85,7 @@ export function SupportOverlay({
                 ? "이렇게 이해했어요. 맞을까요?"
                 : "Here’s what I understood. Did I get it right?"}
             </h2>
-            <p className="mt-2 text-sm leading-6 text-[#716963]">
+            <p className="mt-2 text-sm leading-6 text-[#675e57]">
               {language === "ko"
                 ? "방금 말씀하신 도움 요청만 정리했어요. 확인하기 전에는 누구에게도 보내지 않아요."
                 : "This note contains only the help you just asked for. Nothing is shared before you confirm it."}
@@ -102,7 +102,7 @@ export function SupportOverlay({
               />
             </div>
 
-            <div className="mt-4 flex justify-between gap-2 border-t border-black/[0.06] pt-4">
+            <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-black/[0.06] pt-4">
               <Button
                 type="button"
                 variant="ghost"
@@ -142,7 +142,7 @@ export function SupportOverlay({
 
             <div className="mt-4 grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-3">
               <div className="rounded-2xl bg-[#1d1a18] p-5 text-[#fbf7f1]">
-                <p className="text-[0.64rem] tracking-[0.13em] text-white/48 uppercase">
+                <p className="text-xs tracking-[0.13em] text-white/70 uppercase">
                   {language === "ko" ? "현재 가능한 창구" : "Available route"}
                 </p>
                 <p className="mt-2 text-lg font-medium">
@@ -150,12 +150,12 @@ export function SupportOverlay({
                     ? "주민센터 복지 상담 창구"
                     : "Community welfare desk"}
                 </p>
-                <p className="mt-3 text-xs leading-5 text-white/58">
+                <p className="mt-3 text-xs leading-5 text-white/70">
                   {language === "ko"
                     ? "오늘 오후 4시 30분 · 생활지원 매니저가 먼저 전화"
                     : "4:30 PM today · support manager calls first"}
                 </p>
-                <p className="mt-5 flex items-start gap-2 border-t border-white/10 pt-4 text-xs leading-5 text-white/52">
+                <p className="mt-5 flex items-start gap-2 border-t border-white/10 pt-4 text-xs leading-5 text-white/70">
                   <Workflow
                     aria-hidden="true"
                     className="mt-0.5 size-3.5 shrink-0"
@@ -167,7 +167,7 @@ export function SupportOverlay({
               </div>
 
               <label className="rounded-2xl border border-black/[0.07] bg-white/55 p-4">
-                <span className="text-[0.64rem] font-semibold tracking-[0.12em] text-[#92503f] uppercase">
+                <span className="text-xs font-semibold tracking-[0.12em] text-[#92503f] uppercase">
                   {language === "ko" ? "보낼 문장" : "What will be shared"}
                 </span>
                 <Textarea
@@ -180,7 +180,7 @@ export function SupportOverlay({
                       : "Edit shared sentence"
                   }
                 />
-                <span className="mt-2 block text-xs leading-5 text-[#7b736d]">
+                <span className="mt-2 block text-xs leading-5 text-[#675e57]">
                   {language === "ko"
                     ? "문장을 고치면 다시 확인할 수 있어요."
                     : "If you edit this sentence, you’ll be asked to confirm it again."}
@@ -223,7 +223,7 @@ export function SupportOverlay({
 
             <div
               ref={support.actionConfirmed ? revealIfNeeded : undefined}
-              className="mt-4 flex scroll-mb-6 justify-between gap-2"
+              className="mt-4 flex flex-wrap scroll-mb-6 justify-between gap-2"
             >
               <Button
                 type="button"
@@ -236,7 +236,7 @@ export function SupportOverlay({
               </Button>
               <Button
                 type="button"
-                className="h-11 rounded-full bg-[#b65f49] px-5 text-white hover:bg-[#a6523f] disabled:bg-[#bdb3ac]"
+                className="h-11 rounded-full bg-[#a34e3a] px-5 text-white hover:bg-[#914431] disabled:bg-[#bdb3ac]"
                 disabled={
                   !support.disclosureConfirmed || !support.actionConfirmed
                 }
@@ -339,20 +339,20 @@ export function SupportOverlay({
                   language === "ko" ? "담당자 화면 · 데모" : "Staff view · demo"
                 }
               />
-              <div className="mt-5 flex items-start justify-between gap-5">
-                <div>
+              <div className="mt-5 flex flex-wrap items-start justify-between gap-3">
+                <div className="flex-1 basis-[12rem]">
                   <h3 className="text-xl font-medium tracking-[-0.035em] text-balance">
                     {language === "ko"
                       ? "처음부터 다시 듣지 않아도 되는 작업 카드"
                       : "A work card without starting the story over"}
                   </h3>
-                  <p className="mt-2 text-sm leading-6 text-[#716963]">
+                  <p className="mt-2 text-sm leading-6 text-[#675e57]">
                     {language === "ko"
                       ? "Agent가 대화를 요약한 것이 아니라, 당사자가 직접 확인한 최소 내용만 도착합니다."
                       : "This contains only the minimum details the person reviewed—not a hidden transcript summary."}
                   </p>
                 </div>
-                <span className="shrink-0 rounded-full bg-[#dcd3c8] px-3 py-1.5 text-[0.65rem] font-semibold text-[#655c55]">
+                <span className="shrink-0 rounded-full bg-[#dcd3c8] px-3 py-1.5 text-xs font-semibold text-[#554d47]">
                   LOCAL ONLY
                 </span>
               </div>
@@ -402,7 +402,7 @@ export function SupportOverlay({
                         ? "김하늘 매니저가 첫 전화를 수락했습니다."
                         : "Kim Haneul accepted the first call."}
                     </p>
-                    <p className="mt-1 text-xs leading-5 opacity-75">
+                    <p className="mt-1 text-xs leading-5">
                       {language === "ko"
                         ? "이 상태는 WebMCP로 다시 읽혀 어르신 화면에도 같은 결과가 보입니다."
                         : "WebMCP exposes the same status back to the person's screen."}
@@ -429,7 +429,7 @@ export function SupportOverlay({
                   </Button>
                   <Button
                     type="button"
-                    className="h-11 rounded-full bg-[#b65f49] px-5 text-white hover:bg-[#a6523f]"
+                    className="h-11 rounded-full bg-[#a34e3a] px-5 text-white hover:bg-[#914431]"
                     onClick={() => onProviderStatus("accepted")}
                     data-testid="provider-accept"
                   >
@@ -461,7 +461,7 @@ function PanelEyebrow({
       className={`h-auto gap-2 rounded-md px-3 py-1.5 text-[0.66rem] font-semibold tracking-[0.1em] uppercase ${
         tone === "green"
           ? "bg-[#dfece2] text-[#2e6840]"
-          : "bg-[#ead9cf] text-[#934936]"
+          : "bg-[#ead9cf] text-[#803e30]"
       }`}
     >
       <Icon aria-hidden="true" className="size-3.5" />
@@ -477,7 +477,7 @@ function SummaryBlock({ label, value }: { label: string; value: string }) {
       className="rounded-xl border-black/[0.065] bg-white/55 shadow-none"
     >
       <CardContent className="p-4">
-        <p className="text-[0.65rem] font-semibold tracking-[0.12em] text-[#8b827b] uppercase">
+        <p className="text-xs font-semibold tracking-[0.12em] text-[#675e57] uppercase">
           {label}
         </p>
         <p className="mt-2 text-sm leading-6 text-[#37322e]">{value}</p>
@@ -525,7 +525,7 @@ function ConfirmationRow({
       </span>
       <span className="min-w-0">
         <span className="block text-sm font-semibold">{title}</span>
-        <span className="mt-0.5 block text-[0.68rem] text-[#807871]">
+        <span className="mt-0.5 block text-xs text-[#675e57]">
           {description}
         </span>
       </span>
@@ -544,7 +544,7 @@ function ResultRow({
 }) {
   return (
     <div className="flex items-start justify-between gap-5 border-b border-black/[0.055] pb-3 last:border-0 last:pb-0">
-      <span className="text-xs text-[#807871]">{label}</span>
+      <span className="text-xs text-[#675e57]">{label}</span>
       <span
         className={`max-w-[70%] text-right text-sm font-medium ${
           mono ? "font-mono text-xs" : ""
@@ -567,7 +567,7 @@ function WorkItem({
 }) {
   return (
     <div className={last ? "" : "mb-4 border-b border-black/[0.06] pb-4"}>
-      <p className="text-[0.63rem] font-semibold tracking-[0.11em] text-[#928981] uppercase">
+      <p className="text-xs font-semibold tracking-[0.11em] text-[#675e57] uppercase">
         {label}
       </p>
       <p className="mt-1.5 text-sm leading-6 text-[#3d3733]">{value}</p>

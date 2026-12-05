@@ -4,6 +4,7 @@ import {
   effect,
   frame,
   geometry,
+  init,
   sampler,
   storage,
   surface,
@@ -26,6 +27,7 @@ import { janggiMoveTravel } from "./motion";
 type JanggiRenderer = {
   ready: Promise<void>;
   setPaused: (value: boolean) => void;
+  setMotionPaused: (value: boolean) => void;
   setBoardState: (
     game: JanggiGameState,
     state: JanggiMoveState,
@@ -35,6 +37,7 @@ type JanggiRenderer = {
 };
 
 export type JanggiVisualState = {
+  move: JanggiMove | null;
   cameraFocus: number;
   moveProgress: number;
 };
@@ -131,45 +134,33 @@ function cameraFor(
   });
 }
 
-export function projectJanggiPoint({
-  width,
-  height,
-  col,
-  row,
-  lift = 0,
-  cameraFocus = 0,
-  move = null,
-  moveProgress = 0,
-}: {
-  width: number;
-  height: number;
-  col: number;
-  row: number;
-  lift?: number;
-  cameraFocus?: number;
-  move?: JanggiMove | null;
-  moveProgress?: number;
-}) {
-  const camera = cameraFor(
+// Every piece and destination shares one camera for the current frame.
+export function createJanggiProjection(
+  width: number,
+  height: number,
+  { cameraFocus, move, moveProgress }: JanggiVisualState,
+) {
+  const { viewProjectionMatrix: matrix } = cameraFor(
     width / Math.max(height, 1),
     cameraFocus,
     move,
     moveProgress,
   );
-  const matrix = camera.viewProjectionMatrix;
-  const x = (col - 4) * 0.58;
-  const y = 0.31 + lift;
-  const z = (row - 4.5) * 0.61;
-  const clipX = matrix[0] * x + matrix[4] * y + matrix[8] * z + matrix[12];
-  const clipY = matrix[1] * x + matrix[5] * y + matrix[9] * z + matrix[13];
-  const clipW = matrix[3] * x + matrix[7] * y + matrix[11] * z + matrix[15];
-  const ndcX = clipX / clipW;
-  const ndcY = clipY / clipW;
-  const perspectiveScale = Math.min(1.08, Math.max(0.76, 8.8 / clipW));
-  return {
-    left: (ndcX * 0.5 + 0.5) * 100,
-    top: (1 - (ndcY * 0.5 + 0.5)) * 100,
-    scale: perspectiveScale,
+  return (col: number, row: number, lift = 0) => {
+    const x = (col - 4) * 0.58;
+    const y = 0.31 + lift;
+    const z = (row - 4.5) * 0.61;
+    const clipX = matrix[0] * x + matrix[4] * y + matrix[8] * z + matrix[12];
+    const clipY = matrix[1] * x + matrix[5] * y + matrix[9] * z + matrix[13];
+    const clipW = matrix[3] * x + matrix[7] * y + matrix[11] * z + matrix[15];
+    const ndcX = clipX / clipW;
+    const ndcY = clipY / clipW;
+    const perspectiveScale = Math.min(1.08, Math.max(0.76, 8.8 / clipW));
+    return {
+      left: (ndcX * 0.5 + 0.5) * 100,
+      top: (1 - (ndcY * 0.5 + 0.5)) * 100,
+      scale: perspectiveScale,
+    };
   };
 }
 
@@ -179,6 +170,9 @@ export function createJanggiRenderer({
   onVisualState,
 }: RendererOptions): JanggiRenderer {
   let disposed = false;
+  let initialized = false;
+  let motionPaused = false;
+  let needsResize = true;
   let gpu: Gpu | undefined;
   let output: Surface | undefined;
   let scene: Target | undefined;
@@ -202,6 +196,7 @@ export function createJanggiRenderer({
   let cameraFocusAtChange = 0;
   let moveProgress = 0;
   let moveProgressAtChange = 0;
+  let lastReportedMove: JanggiMove | null = null;
   let lastReportedCameraFocus = -1;
   let lastReportedMoveProgress = -1;
   const epoch = performance.now();
@@ -226,6 +221,8 @@ export function createJanggiRenderer({
   };
 
   const visualStateFor = (time: number) => {
+    // Settle in one frame without replaying the move if motion is re-enabled.
+    if (motionPaused) stateStartedAt = Number.NEGATIVE_INFINITY;
     const elapsed = Math.max(0, (time - stateStartedAt) * 0.001);
     if (moveState === "suggested") {
       cameraFocus = lerp(
@@ -269,27 +266,37 @@ export function createJanggiRenderer({
     }
   };
 
-  const resize = () => {
-    if (!output || !scene || disposed) return;
-    const rect = canvas.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
+  const resize = (surface: Surface, target: Target) => {
+    // Use the board's untransformed size, just like its DOM hit targets.
+    const { clientWidth, clientHeight } = canvas;
+    if (!clientWidth || !clientHeight) return;
     const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
-    const nextSize = [
-      Math.max(1, Math.round(rect.width * dpr)),
-      Math.max(1, Math.round(rect.height * dpr)),
-    ] as const;
-    output.resize(nextSize);
-    scene.resize(nextSize);
+    const width = Math.round(clientWidth * dpr);
+    const height = Math.round(clientHeight * dpr);
+    if (width !== surface.size[0] || height !== surface.size[1]) {
+      surface.resize([width, height]);
+      target.resize(surface.size);
+    }
+    needsResize = false;
   };
 
-  // Let a committed move reach its last rendered frame even if the window
-  // shrinks behind the desktop notice. Otherwise the confirmation times out.
-  const needsFrame = () =>
+  // A committed move must reach its final frame even if the desktop notice
+  // appears, so the pending WebMCP call still receives its confirmation.
+  const canRender = () =>
     (visible && !paused) || (moveState === "moved" && moveProgress < 1);
+
+  // Only the suggested piece and target pulse continuously. Otherwise the
+  // board settles after the move and the camera's return to the overview.
+  const animating = () =>
+    !motionPaused &&
+    (moveState === "suggested" ||
+      cameraFocus !== 0 ||
+      moveProgress !== (moveState === "moved" ? 1 : 0));
 
   const render = (time: number) => {
     frameId = 0;
-    if (disposed || !gpu || !output || !scene || !present || !needsFrame()) return;
+    if (disposed || !gpu || !output || !scene || !present || !canRender()) return;
+    if (needsResize) resize(output, scene);
     visualStateFor(time);
     const camera = cameraFor(
       output.size[0] / Math.max(output.size[1], 1),
@@ -299,7 +306,7 @@ export function createJanggiRenderer({
     );
     const params = {
       viewProjection: camera.viewProjectionMatrix,
-      time: (time - epoch) * 0.001,
+      time: motionPaused ? 0 : (time - epoch) * 0.001,
       moveState: numericMoveState(moveState),
       moveProgress,
       movePieceIndex: activeMove?.pieceIndex ?? -1,
@@ -367,15 +374,18 @@ export function createJanggiRenderer({
     });
     if (
       onVisualState &&
-      (Math.abs(cameraFocus - lastReportedCameraFocus) > 0.002 ||
+      (activeMove !== lastReportedMove ||
+        Math.abs(cameraFocus - lastReportedCameraFocus) > 0.002 ||
         Math.abs(moveProgress - lastReportedMoveProgress) > 0.002 ||
+        (cameraFocus === 0 && lastReportedCameraFocus !== 0) ||
         (moveProgress === 1 && lastReportedMoveProgress !== 1))
     ) {
+      lastReportedMove = activeMove;
       lastReportedCameraFocus = cameraFocus;
       lastReportedMoveProgress = moveProgress;
-      onVisualState({ cameraFocus, moveProgress });
+      onVisualState({ cameraFocus, move: activeMove, moveProgress });
     }
-    if (needsFrame()) frameId = requestAnimationFrame(render);
+    if (animating()) requestDraw();
   };
 
   let boardBaseDrawRef: ReturnType<typeof draw> | undefined;
@@ -383,13 +393,26 @@ export function createJanggiRenderer({
   let piecesDrawRef: ReturnType<typeof draw> | undefined;
   let pieceRingsDrawRef: ReturnType<typeof draw> | undefined;
 
-  const startAnimation = () => {
-    if (!frameId && needsFrame() && !disposed) frameId = requestAnimationFrame(render);
+  const requestDraw = () => {
+    if (!frameId && initialized && !disposed && canRender()) {
+      frameId = requestAnimationFrame(render);
+    }
+  };
+
+  const requestResize = () => {
+    needsResize = true;
+    requestDraw();
+  };
+
+  const setMotionPaused = (value: boolean) => {
+    if (motionPaused === value) return;
+    motionPaused = value;
+    requestDraw();
   };
 
   const setPaused = (value: boolean) => {
     paused = value;
-    startAnimation();
+    requestDraw();
   };
 
   const stopAnimation = () => {
@@ -398,8 +421,6 @@ export function createJanggiRenderer({
   };
 
   const initialize = async () => {
-    const { init } = await import("vgpu");
-    if (disposed) return;
     gpu = await init();
     if (disposed) {
       gpu.dispose();
@@ -409,6 +430,7 @@ export function createJanggiRenderer({
       alphaMode: "premultiplied",
       clearColor: [0, 0, 0, 0],
       dpr: [1, 2],
+      autoResize: false,
       label: "masil-janggi-output",
     });
     scene = target(gpu, {
@@ -441,19 +463,15 @@ export function createJanggiRenderer({
       }),
     );
     pieceStateBuffer = storage(gpu, 32 * 4 * Float32Array.BYTES_PER_ELEMENT, "read");
-    pieceStateBuffer.write(encodePieces(game));
-    glyphAtlas = await createJanggiGlyphAtlas(gpu, initialGame.pieces);
+    pieceStateBuffer.write(
+      encodePieces(game, moveState === "moved" ? activeMove?.capturedPieceId : null),
+    );
     glyphSampler = sampler(gpu, {
       minFilter: "linear",
       magFilter: "linear",
       addressModeU: "clamp-to-edge",
       addressModeV: "clamp-to-edge",
     });
-    if (disposed) {
-      glyphAtlas.destroy();
-      gpu.dispose();
-      return;
-    }
     boardBaseDrawRef = draw(gpu, {
       shader: boardWgsl,
       geometry: boardGeometry,
@@ -485,23 +503,28 @@ export function createJanggiRenderer({
     present = effect(gpu, presentWgsl, {
       label: "masil-janggi-present",
     });
-    await Promise.all([
+    [glyphAtlas] = await Promise.all([
+      createJanggiGlyphAtlas(gpu, initialGame.pieces),
       boardBaseDrawRef.compile(scene),
       boardDrawRef.compile(scene),
       piecesDrawRef.compile(scene),
       pieceRingsDrawRef.compile(scene),
       present.compile({ colors: [output.format] }),
     ]);
-    if (disposed) return;
-    resizeObserver = new ResizeObserver(resize);
+    if (disposed) {
+      glyphAtlas.destroy();
+      return;
+    }
+    initialized = true;
+    window.addEventListener("resize", requestResize);
+    resizeObserver = new ResizeObserver(requestResize);
     resizeObserver.observe(canvas);
     visibilityObserver = new IntersectionObserver(([entry]) => {
       visible = entry?.isIntersecting ?? false;
-      startAnimation();
+      requestDraw();
     });
     visibilityObserver.observe(canvas);
-    resize();
-    startAnimation();
+    render(performance.now());
   };
 
   const ready = initialize();
@@ -511,7 +534,7 @@ export function createJanggiRenderer({
     state: JanggiMoveState,
     move: JanggiMove | null,
   ) => {
-    const moveChanged = move?.id !== activeMove?.id;
+    const moveChanged = state !== moveState || move !== activeMove;
     cameraFocusAtChange = cameraFocus;
     moveProgressAtChange = state === "moved" && moveChanged ? 0 : moveProgress;
     if (state === "moved" && moveChanged) moveProgress = 0;
@@ -525,13 +548,14 @@ export function createJanggiRenderer({
       ),
     );
     stateStartedAt = performance.now();
-    startAnimation();
+    requestDraw();
   };
 
   const dispose = () => {
     if (disposed) return;
     disposed = true;
     stopAnimation();
+    window.removeEventListener("resize", requestResize);
     resizeObserver?.disconnect();
     visibilityObserver?.disconnect();
     (scene as Target & { destroy?: () => void })?.destroy?.();
@@ -543,5 +567,5 @@ export function createJanggiRenderer({
     gpu?.dispose();
   };
 
-  return { ready, setBoardState, setPaused, dispose };
+  return { ready, setBoardState, setPaused, setMotionPaused, dispose };
 }

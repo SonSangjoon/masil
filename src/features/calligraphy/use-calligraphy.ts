@@ -27,7 +27,6 @@ import {
   type DemoSession,
 } from "@/features/experience/session";
 import {
-  sleep,
   textInput,
   toolResult,
   type ExperienceTools,
@@ -211,10 +210,6 @@ export function useCalligraphy({
       const selected = fromAgent
         ? sessionRef.current
         : applyCharacterChoice(choice);
-      if (!fromAgent) {
-        setPresence("creating");
-        await sleep(180);
-      }
       setPresence("ready");
       return toolResult(
         fromAgent
@@ -299,6 +294,7 @@ export function useCalligraphy({
           ) {
             throw new Error("CALLIGRAPHY_REQUIRES_ONE_TO_FOUR_CHARACTERS");
           }
+          setPresence("creating");
           const referenceValidation = await validateCalligraphyReferenceImage(
             suppliedUrl,
             characterCount,

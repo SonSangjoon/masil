@@ -42,12 +42,6 @@ export type ExperienceTools = {
   ) => MasilWebMcpToolResult | Promise<MasilWebMcpToolResult>;
 };
 
-export function sleep(milliseconds: number) {
-  return new Promise<void>((resolve) =>
-    window.setTimeout(resolve, milliseconds),
-  );
-}
-
 export function textInput(
   input: Record<string, unknown>,
   key: string,
@@ -91,18 +85,6 @@ export function useToolExecutor(
     async (name, input, source) => {
       if (source === "webmcp") requireVisibleActivity(name);
       try {
-        if (
-          source === "webmcp" &&
-          !READ_ONLY_TOOLS.has(name) &&
-          name !== "masil_project_agent_presence"
-        ) {
-          setPresence("receiving");
-          await sleep(220);
-          setPresence("creating");
-          await sleep(220);
-          requireVisibleActivity(name);
-        }
-
         if (!Object.hasOwn(handlers, name)) {
           throw new Error(`UNKNOWN_TOOL:${name}`);
         }
