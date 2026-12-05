@@ -69,7 +69,8 @@ export function MasilHeaderControls({
         className="h-10 shrink-0 justify-center gap-2 rounded-xl border-black/[0.06] bg-white/44 px-3 text-[0.76rem] font-semibold tracking-[-0.005em] text-[#514b46] shadow-[0_8px_26px_rgba(74,54,42,0.045)] backdrop-blur-md hover:border-black/[0.1] hover:bg-white/70 hover:text-[#211e1b] sm:px-3.5"
         onClick={onOpenPanel}
         aria-expanded={open}
-        aria-controls="webmcp-panel"
+        aria-controls={open ? "webmcp-panel" : undefined}
+        aria-haspopup="dialog"
         aria-label={
           language === "ko"
             ? `WebMCP ${connected ? "연결됨" : checking ? "연결 확인 중" : "연결되지 않음"}. 패널 ${open ? "열림" : "열기"}`
@@ -88,7 +89,7 @@ export function MasilHeaderControls({
                 : "bg-[#c34f45] shadow-[0_0_0_3px_rgba(195,79,69,0.1)]"
           }`}
         />
-        <span className="hidden whitespace-nowrap text-left text-[0.68rem] font-medium tracking-[0.01em] text-[#716963] md:inline">
+        <span className="hidden whitespace-nowrap text-left text-[0.68rem] font-medium tracking-[0.01em] text-[#615a55] md:inline">
           {connected
             ? language === "ko"
               ? "연결됨"
@@ -120,7 +121,8 @@ export function MasilHeaderControls({
         <ToggleGroupItem
           value="ko"
           aria-label="한국어"
-          className="h-8 min-w-10 rounded-lg border-0 px-2.5 text-[0.76rem] text-[#7f7770] data-[state=on]:bg-[#fffdfa]/95 data-[state=on]:font-semibold data-[state=on]:text-[#211e1b] data-[state=on]:shadow-[0_2px_8px_rgba(64,43,32,0.08)] sm:min-w-[3.75rem] sm:px-3"
+          lang="ko"
+          className="h-8 min-w-10 rounded-lg border-0 px-2.5 text-[0.76rem] text-[#615a55] aria-pressed:bg-[#fffdfa]/95 aria-pressed:font-semibold aria-pressed:text-[#211e1b] aria-pressed:shadow-[0_2px_8px_rgba(64,43,32,0.08)] sm:min-w-[3.75rem] sm:px-3"
         >
           <span className="sm:hidden">KO</span>
           <span className="hidden sm:inline">한국어</span>
@@ -128,7 +130,8 @@ export function MasilHeaderControls({
         <ToggleGroupItem
           value="en"
           aria-label="English"
-          className="h-8 min-w-10 rounded-lg border-0 px-2.5 text-[0.76rem] text-[#7f7770] data-[state=on]:bg-[#fffdfa]/95 data-[state=on]:font-semibold data-[state=on]:text-[#211e1b] data-[state=on]:shadow-[0_2px_8px_rgba(64,43,32,0.08)] sm:min-w-[4.25rem] sm:px-3"
+          lang="en"
+          className="h-8 min-w-10 rounded-lg border-0 px-2.5 text-[0.76rem] text-[#615a55] aria-pressed:bg-[#fffdfa]/95 aria-pressed:font-semibold aria-pressed:text-[#211e1b] aria-pressed:shadow-[0_2px_8px_rgba(64,43,32,0.08)] sm:min-w-[4.25rem] sm:px-3"
         >
           <span className="sm:hidden">EN</span>
           <span className="hidden sm:inline">English</span>
@@ -235,7 +238,7 @@ export function EventLogDrawer({
               <TabsContent value="history" className="min-h-0 overflow-hidden">
                 <ScrollArea className="h-full">
                   {status !== "connected" ? (
-                    <ItemGroup className="gap-1 py-2">
+                    <ItemGroup role="group" className="gap-1 py-2">
                       <Item
                         render={
                           <button
@@ -294,6 +297,7 @@ export function EventLogDrawer({
                     <ItemGroup className="gap-1 py-2">
                       {invocations.map((invocation) => (
                         <Item
+                          role="listitem"
                           key={invocation.id}
                           data-event-source={invocation.source}
                         >
@@ -357,7 +361,7 @@ export function EventLogDrawer({
                 <ScrollArea className="h-full">
                   <ItemGroup className="gap-1 py-2">
                     {(Object.keys(TOOL_COPY) as ToolName[]).map((toolName) => (
-                      <Item key={toolName} size="sm">
+                      <Item role="listitem" key={toolName} size="sm">
                         <ItemContent>
                           <ItemTitle className="font-mono text-xs">
                             {toolName}

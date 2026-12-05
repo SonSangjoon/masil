@@ -1,5 +1,5 @@
 import { Mic } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useRotatingPromptIndex } from "@/features/experience/use-rotating-prompt";
 import type { MasilLanguage as Language } from "@/features/webmcp/types";
 import { localizeSystemCaption } from "@/features/experience/localization";
 import type {
@@ -73,31 +73,16 @@ export function CalligraphyCharacterPrompt({
   onChoose: (choice: CharacterChoice) => void;
 }) {
   return (
-    <div className="absolute inset-x-8 top-[var(--masil-choice-anchor)] text-center">
+    <div className="masil-choice-copy absolute inset-x-8 top-[var(--masil-choice-anchor)] max-h-[calc(100svh-var(--masil-choice-anchor))] text-center">
       <div className="masil-copy-enter mx-auto flex w-full max-w-5xl flex-col items-center">
-        <p className="max-w-full text-[clamp(1.2rem,2.5vw,1.7rem)] leading-[1.3] font-medium tracking-[-0.04em] text-balance wrap-anywhere text-[#5f5751]">
+        <h1 aria-live="polite" className="max-w-full text-[clamp(1.2rem,2.5vw,1.7rem)] leading-[1.3] font-medium tracking-[-0.04em] text-balance wrap-anywhere text-[#5f5751]">
           {localizeSystemCaption(request.question, language)}
-        </p>
+        </h1>
 
         <CalligraphyRequestProjection language={language} />
       </div>
     </div>
   );
-}
-
-function useRotatingPromptIndex(itemCount: number, intervalMs: number) {
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    if (itemCount < 2) return;
-    const timer = window.setInterval(() => {
-      setIndex((current) => (current + 1) % itemCount);
-    }, intervalMs);
-
-    return () => window.clearInterval(timer);
-  }, [intervalMs, itemCount]);
-
-  return index % itemCount;
 }
 
 function CalligraphyPromptSlot({
@@ -149,10 +134,8 @@ function CalligraphyRequestProjection({ language }: { language: Language }) {
   return (
     <div
       className="mt-[clamp(1.5rem,6svh,3.5rem)] inline-flex min-h-[5.25rem] w-full max-w-[44rem] items-center justify-center gap-3 rounded-full border border-black/[0.055] bg-white/64 px-5 py-3 text-[#2b2724] shadow-[0_18px_52px_rgba(76,52,39,0.1)] backdrop-blur-md"
-      role="heading"
-      aria-level={1}
-      aria-label={announcement}
     >
+      <span className="sr-only">{announcement}</span>
       <span
         aria-hidden="true"
         className="masil-mic-active grid size-12 shrink-0 place-items-center rounded-xl border border-[#b65f49]/10 bg-[#b65f49]/[0.08] text-[#a44f3b] sm:size-14 sm:rounded-full"

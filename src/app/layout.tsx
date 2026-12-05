@@ -20,8 +20,6 @@ import {
   MASIL_WEBMCP_TRANSPORT,
 } from "@/features/webmcp/discovery";
 
-import { PreloadResources } from "./preload-resources";
-
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -56,10 +54,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           data-purpose="webmcp-agent-discovery"
           dangerouslySetInnerHTML={{ __html: MASIL_WEBMCP_DISCOVERY_JSON }}
         />
-        <DesktopBoundary>
-          <PreloadResources />
-          {children}
-        </DesktopBoundary>
+        <DesktopBoundary>{children}</DesktopBoundary>
       </body>
     </html>
   );

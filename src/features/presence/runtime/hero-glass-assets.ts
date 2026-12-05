@@ -4,37 +4,19 @@ import {
   createHeroGlassAssets,
   type HeroGlassAssets,
 } from "./hero-glass-assets-core";
-import {
-  HERO_ENVIRONMENT_URL,
-  HERO_FRACTAL_MESH_URL,
-  HERO_GLASS_MESH_URL,
-} from "./hero-glass-asset-urls";
+import { HERO_ENVIRONMENT_URL } from "./hero-glass-asset-urls";
 export type { HeroGlassAssets } from "./hero-glass-assets-core";
 
 /** Browser asset adapter: fetch + createImageBitmap, with GPU decoding shared with Node. */
 export async function loadHeroGlassAssets(
   gpu: Gpu,
+  response: Response,
   signal?: AbortSignal
 ): Promise<HeroGlassAssets> {
-  const [glassResponse, fractalResponse, environmentResponse] =
-    await Promise.all([
-      fetch(HERO_GLASS_MESH_URL, { signal }),
-      fetch(HERO_FRACTAL_MESH_URL, { signal }),
-      fetch(HERO_ENVIRONMENT_URL, { signal }),
-    ]);
-  for (const [response, url] of [
-    [glassResponse, HERO_GLASS_MESH_URL],
-    [fractalResponse, HERO_FRACTAL_MESH_URL],
-    [environmentResponse, HERO_ENVIRONMENT_URL],
-  ] as const) {
-    if (!response.ok)
-      throw new Error(`Failed to load ${url}: HTTP ${response.status}`);
+  if (!response.ok) {
+    throw new Error(`Failed to load ${HERO_ENVIRONMENT_URL}: HTTP ${response.status}`);
   }
-  const [glassBuffer, fractalBuffer, environmentBlob] = await Promise.all([
-    glassResponse.arrayBuffer(),
-    fractalResponse.arrayBuffer(),
-    environmentResponse.blob(),
-  ]);
+  const environmentBlob = await response.blob();
   signal?.throwIfAborted();
   const bitmap = await createImageBitmap(environmentBlob);
   try {
@@ -47,7 +29,7 @@ export async function loadHeroGlassAssets(
     context.drawImage(bitmap, 0, 0);
     const pixels = context.getImageData(0, 0, bitmap.width, bitmap.height).data;
     signal?.throwIfAborted();
-    return createHeroGlassAssets(gpu, glassBuffer, fractalBuffer, {
+    return createHeroGlassAssets(gpu, {
       width: bitmap.width,
       height: bitmap.height,
       data: pixels,

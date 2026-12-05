@@ -22,12 +22,12 @@ test("the home question clears the animated orb on short desktop windows", async
     for (const size of [minimum, { width: 1280, height: 720 }]) {
       await page.setViewportSize(size);
       await expect(prompt).toBeInViewport({ ratio: 1 });
-      // Reserve room for drift, even when sampling a frame at rest.
+      // Include the drift and scale of the canvas, not just its wrapper.
       await expect
         .poll(() =>
           page.evaluate(() => {
             const orb = document
-              .querySelector(".masil-orb-stage")!
+              .querySelector(".masil-orb-canvas")!
               .getBoundingClientRect();
             const copy = document
               .querySelector(".masil-home-copy")!
@@ -35,7 +35,7 @@ test("the home question clears the animated orb on short desktop windows", async
             return copy.top - orb.bottom;
           }),
         )
-        .toBeGreaterThan(12);
+        .toBeGreaterThanOrEqual(32);
     }
   }
 });

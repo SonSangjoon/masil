@@ -64,7 +64,7 @@ test.describe("3D board", () => {
             (await box(page.locator(".masil-home-copy"))).top -
             (await box(orb.locator("canvas"))).bottom,
         )
-        .toBeGreaterThan(10);
+        .toBeGreaterThanOrEqual(32);
     }
     await executeBrowserTool(page, "masil_open_activity", {
       activity: "janggi",
@@ -113,7 +113,7 @@ test.describe("3D board", () => {
       await page.setViewportSize(size);
       const canvas = await box(orb.locator("canvas"));
       expect(canvas.left).toBeGreaterThan((await box(board)).right);
-      expect(canvas.bottom).toBeLessThan((await box(title)).top);
+      expect((await box(title)).top - canvas.bottom).toBeGreaterThanOrEqual(24);
       await expect(title).toBeInViewport({ ratio: 1 });
     }
     const wait = executeBrowserTool(page, "masil_wait_for_person_janggi_move");

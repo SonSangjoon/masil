@@ -39,9 +39,11 @@ test("the full reference, writing controls and long prompts fit on desktop", asy
   const prompt = page.getByText(question, { exact: true });
   const style = page.getByTestId("calligraphy-prompt-style");
   const orb = page.getByTestId("glass-orb-scene");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(style).toHaveText("with soft flowing strokes", {
     timeout: 15_000,
   });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(prompt).toBeInViewport({ ratio: 1 });
   await expect(style).toBeInViewport({ ratio: 1 });
   expect(
@@ -96,6 +98,54 @@ test("the full reference, writing controls and long prompts fit on desktop", asy
       await start.evaluate((el) => el.getBoundingClientRect().bottom),
     ).toBeLessThanOrEqual(bounds.top);
   }
+});
+
+test("the moving Orb clears both questions and the writing guide at double text size", async ({
+  page,
+}) => {
+  await page.addStyleTag({ content: "html { font-size: 200% }" });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const gaps = await page.evaluateHandle(() => {
+    let minimum = Infinity;
+    let frame: number;
+    const sample = () => {
+      const orb = document.querySelector(".masil-orb-canvas")!;
+      const copy = document.querySelector(
+        '.masil-copy-enter h1, [data-testid="calligraphy-reference-stage"]',
+      );
+      if (copy) {
+        minimum = Math.min(
+          minimum,
+          copy.getBoundingClientRect().top - orb.getBoundingClientRect().bottom,
+        );
+      }
+      frame = requestAnimationFrame(sample);
+    };
+    sample();
+    return () => {
+      cancelAnimationFrame(frame);
+      return minimum;
+    };
+  });
+
+  const opening = executeBrowserTool(page, "masil_open_activity", {
+    activity: "calligraphy",
+  });
+  const orb = page.getByTestId("glass-orb-scene");
+  await expect(orb).toHaveAttribute("data-mode", "calligraphy-choice");
+  const caption = "Follow the guide one stroke at a time. ".repeat(4).trim();
+  await placeReference(page, caption);
+  await opening;
+  const guide = page.getByTestId("calligraphy-reference-stage");
+  await expect(guide).toBeInViewport({ ratio: 1 });
+  const bounds = await guide.evaluate((el) => el.getBoundingClientRect().toJSON());
+  expect(bounds.height).toBeGreaterThan(100);
+  const note = page.getByRole("status", { name: caption });
+  expect(await note.evaluate((el) => el.getBoundingClientRect().top))
+    .toBeGreaterThan(bounds.bottom);
+  await executeBrowserTool(page, "masil_go_home", { personConfirmed: true });
+  await expect(orb).toHaveAttribute("data-mode", "hero");
+  expect(await gaps.evaluate((stop) => stop())).toBeGreaterThanOrEqual(24);
 });
 
 test(

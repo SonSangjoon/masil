@@ -334,6 +334,7 @@ function ConnectionStep({
 }) {
   return (
     <Item
+      role="listitem"
       size="sm"
       className={`rounded-none border-x-0 border-t-0 px-1 py-4 ${
         last ? "border-b-0" : "border-b border-black/[0.055]"

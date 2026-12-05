@@ -80,13 +80,13 @@ test("support steps show their headings and preserve edits, status and board acr
   await expectStepStart(review);
   await page.setViewportSize(desktop);
   await expect(orb).toBeVisible();
-  const orbBottom = await orb.evaluate(
+  const orbBottom = await orb.locator("canvas").evaluate(
     (el) => el.getBoundingClientRect().bottom,
   );
   const reviewTop = await review.evaluate(
     (el) => el.getBoundingClientRect().top,
   );
-  expect(reviewTop).toBeGreaterThan(orbBottom);
+  expect(reviewTop - orbBottom).toBeGreaterThanOrEqual(24);
   await expect(review).toBeInViewport({ ratio: 1 });
 
   const disclosure = review.getByRole("textbox");
