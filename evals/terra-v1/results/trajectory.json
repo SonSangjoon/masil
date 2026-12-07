@@ -1,0 +1,15 @@
+{
+  "developmentHash": "e35c2f3e9f2ff323f3f6fea828fdd932ec07428c7f7238eda87348b525bdc3ac",
+  "holdoutHash": "896c3d58a0a3efcff026e0224094e6003b4a7507fe8c06adaeeea384f026e403",
+  "points": [
+    {
+      "label": "Baseline",
+      "decision": "baseline",
+      "sha": "3b7304c8dd5bd2d4a2a188deccd9ee63ddd2ae71",
+      "passRate": 0.890625,
+      "pass3": 0.84375,
+      "completionP95Ms": 19998,
+      "costPerPassUsd": 0.00459786286549708
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "path": "evals/.raw/terra-holdout.v1.json",
+  "sha256": "896c3d58a0a3efcff026e0224094e6003b4a7507fe8c06adaeeea384f026e403",
+  "scenarios": 8,
+  "hardNegatives": 4
+}
