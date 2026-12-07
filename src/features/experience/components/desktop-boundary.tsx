@@ -18,10 +18,16 @@ import {
 } from "../desktop-support";
 import { readStoredLanguage } from "../localization";
 
-const DesktopSuspended = createContext(false);
+const DesktopState = createContext<"checking" | "running" | "suspended">(
+  "running",
+);
+
+export function useDesktopStarted() {
+  return useContext(DesktopState) !== "checking";
+}
 
 export function useDesktopSuspended() {
-  return useContext(DesktopSuspended);
+  return useContext(DesktopState) === "suspended";
 }
 
 function DesktopNotice({
@@ -140,6 +146,7 @@ function DesktopNotice({
 }
 
 export function DesktopBoundary({ children }: { children: ReactNode }) {
+  const [checked, setChecked] = useState(false);
   const [started, setStarted] = useState(false);
   const [restriction, setRestriction] = useState<DesktopRestriction | null>(
     null,
@@ -159,6 +166,7 @@ export function DesktopBoundary({ children }: { children: ReactNode }) {
       }
       if (!next) setStarted(true);
       setRestriction(next);
+      setChecked(true);
     }
     checkWindow();
     window.addEventListener("resize", checkWindow);
@@ -173,10 +181,13 @@ export function DesktopBoundary({ children }: { children: ReactNode }) {
   }, [started, suspended]);
 
   return (
-    <DesktopSuspended.Provider value={suspended}>
-      {started && (
+    <DesktopState.Provider
+      value={!started ? "checking" : suspended ? "suspended" : "running"}
+    >
+      {(!checked || started) && (
         <div
-          inert={suspended}
+          inert={!checked || suspended}
+          data-desktop-initial={!checked ? "" : undefined}
           className={
             suspended ? "invisible fixed inset-0 overflow-hidden" : undefined
           }
@@ -188,6 +199,6 @@ export function DesktopBoundary({ children }: { children: ReactNode }) {
       {restriction && (
         <DesktopNotice restriction={restriction} started={started} />
       )}
-    </DesktopSuspended.Provider>
+    </DesktopState.Provider>
   );
 }

@@ -28,12 +28,12 @@ type InputMode = "idle" | "requesting" | "hand" | "fallback" | "error";
 
 export type AirCalligraphyCanvasHandle = {
   clear: () => void;
-  stopCamera: () => void;
 };
 
 type AirCalligraphyCanvasProps = {
   paused: boolean;
   cameraRequest?: PendingCameraRequest | null;
+  drawWithoutCamera: boolean;
   character: string;
   language: Language;
   onCameraStateChange?: (
@@ -74,6 +74,7 @@ export const AirCalligraphyCanvas = forwardRef<
   {
     paused,
     cameraRequest = null,
+    drawWithoutCamera,
     character,
     language,
     onCameraStateChange,
@@ -157,7 +158,8 @@ export const AirCalligraphyCanvas = forwardRef<
     if (!cameraRequest) {
       queueMicrotask(() => {
         if (!active) return;
-        setMode("idle");
+        setMode(drawWithoutCamera ? "fallback" : "idle");
+        if (drawWithoutCamera) startPointerRenderer();
       });
       return () => {
         active = false;
@@ -228,6 +230,7 @@ export const AirCalligraphyCanvas = forwardRef<
     };
   }, [
     cameraRequest,
+    drawWithoutCamera,
     language,
     onCameraStateChange,
     startPointerRenderer,
@@ -243,38 +246,13 @@ export const AirCalligraphyCanvas = forwardRef<
     });
   }, [character, referenceImageUrl]);
 
-  const stopHands = useCallback(() => {
-    updateWritingState(false);
-    cameraRequest?.abort();
-    cameraRendererRef.current?.dispose();
-    cameraRendererRef.current = undefined;
-    setMode("fallback");
-    setError(
-      language === "ko"
-        ? "카메라를 껐어요. 화면을 누른 채 이어서 써보세요."
-        : "Camera off. Press and draw directly on the screen to continue.",
-    );
-    onCameraStateChange?.("fallback", "person-stopped-camera");
-    startPointerRenderer();
-  }, [
-    cameraRequest,
-    language,
-    onCameraStateChange,
-    startPointerRenderer,
-    updateWritingState,
-  ]);
-
   const clear = useCallback(() => {
     updateWritingState(false);
     pointerRendererRef.current?.clear();
     cameraRendererRef.current?.clear();
   }, [updateWritingState]);
 
-  useImperativeHandle(
-    ref,
-    () => ({ clear, stopCamera: stopHands }),
-    [clear, stopHands],
-  );
+  useImperativeHandle(ref, () => ({ clear }), [clear]);
 
   const pointerActive = !paused && (mode === "fallback" || mode === "error");
 
@@ -402,7 +380,7 @@ export const AirCalligraphyCanvas = forwardRef<
               size="icon-sm"
               variant="outline"
               className="size-[min(2.5rem,48px)] rounded-full border-transparent bg-transparent shadow-none hover:bg-black/[0.035]"
-              onClick={onStopCamera ?? stopHands}
+              onClick={onStopCamera}
               aria-label={language === "ko" ? "카메라 끄기" : "Turn camera off"}
             >
               <CameraOff aria-hidden="true" className="size-4" />

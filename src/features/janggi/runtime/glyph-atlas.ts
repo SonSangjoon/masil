@@ -18,12 +18,11 @@ function glyphFontSize(piece: JanggiPiece) {
  * Rasterize each fixed Janggi glyph once, then let the vGPU piece shader sample
  * it on the physical top face. The DOM never positions or animates the labels.
  */
-export async function createJanggiGlyphAtlas(
+export function createJanggiGlyphAtlas(
   gpu: Gpu,
   pieces: readonly JanggiPiece[],
-): Promise<Texture> {
-  await document.fonts.ready;
-
+): Texture {
+  // FONT_FAMILY is resolved from installed fonts, independent of the page's web fonts.
   const atlas = document.createElement("canvas");
   atlas.width = ATLAS_COLUMNS * CELL_SIZE;
   atlas.height = ATLAS_ROWS * CELL_SIZE;

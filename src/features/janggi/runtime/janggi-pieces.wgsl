@@ -260,24 +260,27 @@ fn jadeCloud(position: vec3f) -> f32 {
 
   // Eight columns by four rows, one fixed atlas cell per piece index. A small
   // inset prevents linear filtering from reaching a neighbouring glyph.
-  let atlasGrid = vec2f(8.0, 4.0);
-  let atlasCell = vec2f(
-    f32(in.pieceIndex % 8u),
-    f32(in.pieceIndex / 8u),
-  );
-  let glyphCellUv = mix(
-    vec2f(0.075),
-    vec2f(0.925),
-    clamp(in.glyphUv, vec2f(0.0), vec2f(1.0)),
-  );
-  let glyphUv = (atlasCell + glyphCellUv) / atlasGrid;
-  let atlasTexel = 1.0 / vec2f(textureDimensions(glyphAtlas));
-  let glyphMask = textureSample(glyphAtlas, glyphSampler, glyphUv).a * in.faceTop;
-  let glyphInset = textureSample(
-    glyphAtlas,
-    glyphSampler,
-    glyphUv + atlasTexel * vec2f(1.35, 1.65),
-  ).a * in.faceTop;
+  var glyphMask = 0.0;
+  var glyphInset = 0.0;
+  if (in.faceTop > 0.0) {
+    let atlasGrid = vec2f(8.0, 4.0);
+    let atlasCell = vec2f(f32(in.pieceIndex % 8u), f32(in.pieceIndex / 8u));
+    let glyphCellUv = mix(
+      vec2f(0.075),
+      vec2f(0.925),
+      clamp(in.glyphUv, vec2f(0.0), vec2f(1.0)),
+    );
+    let glyphUv = (atlasCell + glyphCellUv) / atlasGrid;
+    // The atlas has one mip level. Sides and rings have no glyph to sample.
+    let atlasTexel = 1.0 / vec2f(textureDimensions(glyphAtlas));
+    glyphMask = textureSampleLevel(glyphAtlas, glyphSampler, glyphUv, 0.0).a * in.faceTop;
+    glyphInset = textureSampleLevel(
+      glyphAtlas,
+      glyphSampler,
+      glyphUv + atlasTexel * vec2f(1.35, 1.65),
+      0.0,
+    ).a * in.faceTop;
+  }
   let glyphHighlight = max(glyphInset - glyphMask, 0.0);
   let glyphCoverage = smoothstep(0.06, 0.76, glyphMask);
   let hanInk = vec3f(0.018, 0.13, 0.18);

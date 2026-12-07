@@ -79,7 +79,7 @@ function copyBehaviorWeights(
 }
 
 interface RendererOptions {
-  readonly environment: Response;
+  readonly environment: Promise<HTMLImageElement>;
   readonly canvas: HTMLCanvasElement;
   readonly debugControls?: boolean;
   readonly transparent?: boolean;
@@ -757,7 +757,13 @@ export function createRenderer(options: RendererOptions): Renderer {
     });
     const [loadedAssets, loadedScene] = await Promise.all([
       loadHeroGlassAssets(gpu, options.environment, abort.signal),
-      createHeroFractalScene(gpu, canvasSurface, options.transparent ?? false),
+      createHeroFractalScene(
+        gpu,
+        canvasSurface,
+        options.transparent ?? false,
+        undefined,
+        options.debugControls ? undefined : canvasSurface,
+      ),
     ]);
     if (disposed) return;
     assets = loadedAssets;

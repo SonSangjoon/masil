@@ -9,6 +9,44 @@ import {
 
 const minimum = { width: 1024, height: 600 };
 
+test("the initial desktop content paints without the application scripts", async ({
+  page,
+}) => {
+  await page.setViewportSize(minimum);
+  await page.route(/\/_next\/static\/.*\.js(?:\?|$)/, (route) =>
+    route.abort(),
+  );
+  await page.goto("/");
+  const initial = page.locator("[data-desktop-initial]");
+  await expect(initial.locator("h1")).toBeVisible();
+  await expect(initial).toHaveAttribute("inert", "");
+
+  await page.setViewportSize({ ...minimum, width: 1023 });
+  await expect(initial).toBeHidden();
+});
+
+test("opening an activity in a hidden tab does not wait for an animation frame", async ({
+  page,
+}) => {
+  await page.setViewportSize(minimum);
+  await installWebMcpTestHost(page);
+  await page.goto("/");
+  await waitForRegisteredTools(page);
+
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { value: true });
+    window.requestAnimationFrame = () => 0;
+  });
+
+  const result = await executeBrowserTool(page, "masil_open_activity", {
+    activity: "janggi",
+  });
+  expect(result.structuredContent).toMatchObject({
+    activity: "janggi",
+    stage: "activity",
+  });
+});
+
 test("the home question clears the animated orb on short desktop windows", async ({
   page,
 }) => {

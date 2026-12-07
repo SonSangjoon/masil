@@ -37,7 +37,11 @@ const ROI_STRIDE_FLOATS = 4;
 export const ROI_BYTES = ROI_SLOT_COUNT * ROI_STRIDE_FLOATS * 4;
 export const ROI_DETECTOR_SLOT = MAX_HANDS;
 
-const PAINT_WORKGROUPS = Math.ceil(MASK_TEXELS / 64);
+const PAINT_RADIUS = 13;
+const PAINT_FEATHER = 3.5;
+// The maximum paper tooth is 1.2 texels. Include the entire feather and round out.
+const POINTER_PAINT_MARGIN =
+  Math.ceil(PAINT_RADIUS + 1.2 + PAINT_FEATHER / 2) + 1;
 const CROP_WORKGROUP_SIZE = 8;
 
 export interface HandResultInput {
@@ -206,19 +210,25 @@ export function createVisualPipeline(
     const roiScratch = new Float32Array(ROI_STRIDE_FLOATS);
     const pointerBrushes = new Float32Array(BRUSH_BUFFER_BYTES / 4);
 
-    const dispatchPaint = (radius = 13) => {
+    const dispatchPaint = (
+      left = 0,
+      top = 0,
+      width = MASK_WIDTH,
+      height = MASK_HEIGHT,
+    ) => {
+      if (width <= 0 || height <= 0) return;
       paint.set({
         uniforms: {
           mask_size: [MASK_WIDTH, MASK_HEIGHT],
-          radius,
-          feather: 3.5,
-          decay: 1,
-          clear_epsilon: 1 / 255,
+          work_origin: [left, top],
+          work_size: [width, height],
+          radius: PAINT_RADIUS,
+          feather: PAINT_FEATHER,
         },
         brushes,
         mask,
       });
-      paint.dispatch(PAINT_WORKGROUPS);
+      paint.dispatch(Math.ceil((width * height) / 64));
     };
 
     const writeRoi = (slot: number, roi: HandRoi) => {
@@ -319,7 +329,7 @@ export function createVisualPipeline(
           brushes,
         });
         hand.dispatch(1);
-        dispatchPaint(13);
+        dispatchPaint();
       },
       paintPointer(
         previous: PaintPoint,
@@ -340,8 +350,8 @@ export function createVisualPipeline(
             0,
             engaged ? 1 : 0,
             stroke ? 1 : 0,
-            13,
-            13,
+            PAINT_RADIUS,
+            PAINT_RADIUS,
             openness,
             engaged ? 1 : 0,
             engaged ? 1 : 0,
@@ -349,7 +359,25 @@ export function createVisualPipeline(
           0
         );
         brushes.write(bytes(pointerBrushes));
-        dispatchPaint(13);
+        if (stroke && engaged) {
+          const left = Math.max(
+            0,
+            Math.floor(Math.min(previous.x, current.x) * MASK_WIDTH) - POINTER_PAINT_MARGIN,
+          );
+          const top = Math.max(
+            0,
+            Math.floor(Math.min(previous.y, current.y) * MASK_HEIGHT) - POINTER_PAINT_MARGIN,
+          );
+          const right = Math.min(
+            MASK_WIDTH,
+            Math.ceil(Math.max(previous.x, current.x) * MASK_WIDTH) + POINTER_PAINT_MARGIN,
+          );
+          const bottom = Math.min(
+            MASK_HEIGHT,
+            Math.ceil(Math.max(previous.y, current.y) * MASK_HEIGHT) + POINTER_PAINT_MARGIN,
+          );
+          dispatchPaint(left, top, right - left, bottom - top);
+        }
       },
       renderVisualFrame(
         output: Surface | Target,

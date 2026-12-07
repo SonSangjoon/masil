@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
@@ -124,9 +125,10 @@ function VgpuJanggiBoard({
           piece.side === game.turn,
       ) ?? null
     : null;
-  const legalDestinations = selectedPiece
-    ? getLegalJanggiMoves(game, selectedPiece.id)
-    : [];
+  const legalDestinations = useMemo(
+    () => (selectedPiece ? getLegalJanggiMoves(game, selectedPiece.id) : []),
+    [game, selectedPiece],
+  );
 
   useEffect(() => {
     const board = boardRef.current;
@@ -350,7 +352,7 @@ function VgpuJanggiBoard({
       <div className="pointer-events-none absolute inset-x-[12%] bottom-[5%] h-[17%] rounded-[50%] bg-[#8d6b45]/14 blur-3xl" />
       <canvas
         ref={canvasRef}
-        className={`pointer-events-none absolute inset-0 block h-full w-full bg-transparent transition-opacity duration-150 ${
+        className={`pointer-events-none absolute inset-0 block h-full w-full bg-transparent transition-opacity duration-100 ${
           ready ? "opacity-100" : "opacity-0"
         }`}
         aria-hidden="true"

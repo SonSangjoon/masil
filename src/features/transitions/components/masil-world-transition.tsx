@@ -12,7 +12,7 @@ import {
 
 type HeroDestination = "calligraphy" | "janggi" | null;
 
-const WORLD_TRANSITION_DURATION_MS = 900;
+const WORLD_TRANSITION_DURATION_MS = 400;
 export const WORLD_TRANSITION_SWAP_PROGRESS = 0.59;
 
 export interface MasilWorldTransitionHandle {
@@ -53,6 +53,12 @@ export const MasilWorldTransition = forwardRef<
       const reducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       );
+      const skipMotion = () =>
+        paused.current || reducedMotion.matches || document.hidden;
+      if (destination === null || skipMotion()) {
+        onReveal();
+        return Promise.resolve(true);
+      }
       const startedAt = performance.now();
 
       return new Promise<boolean>((resolve) => {
@@ -60,12 +66,12 @@ export const MasilWorldTransition = forwardRef<
         let frame = 0;
         cancelFrame.current = () => {
           cancelAnimationFrame(frame);
+          document.removeEventListener("visibilitychange", finishWhenHidden);
           if (!revealed) resolve(false);
         };
 
         const animate = (time: number) => {
-          const progress =
-            paused.current || reducedMotion.matches
+          const progress = skipMotion()
               ? 1
               : Math.min(
                   1,
@@ -84,11 +90,18 @@ export const MasilWorldTransition = forwardRef<
             setMotion({ progress, destination });
             frame = requestAnimationFrame(animate);
           } else {
+            document.removeEventListener("visibilitychange", finishWhenHidden);
             setMotion(REST);
             cancelFrame.current = null;
           }
         };
 
+        function finishWhenHidden() {
+          if (!document.hidden) return;
+          cancelAnimationFrame(frame);
+          animate(performance.now());
+        }
+        document.addEventListener("visibilitychange", finishWhenHidden);
         frame = requestAnimationFrame(animate);
       });
     },

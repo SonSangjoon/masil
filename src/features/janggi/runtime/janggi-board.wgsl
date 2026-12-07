@@ -187,7 +187,8 @@ fn diagonalStroke(point: vec2f) -> f32 {
     let lineColor = vec3f(0.29, 0.19, 0.115);
     wood = mix(wood, lineColor, ink * 0.64);
 
-    var contactShadow = 0.0;
+    var nearestContact = 1e6;
+    var nearestCast = 1e6;
     for (var index = 0u; index < 32u; index += 1u) {
       let piece = pieceGrid(index);
       if (piece.w < 0.5) {
@@ -196,10 +197,12 @@ fn diagonalStroke(point: vec2f) -> f32 {
       let center = pieceWorldXZ(piece.xy);
       let contactDelta = in.worldPosition.xz - center;
       let castDelta = in.worldPosition.xz - (center + vec2f(0.085, 0.065));
-      let contact = exp(-dot(contactDelta, contactDelta) * 48.0);
-      let castShadow = exp(-dot(castDelta, castDelta) * 17.0) * 0.44;
-      contactShadow = max(contactShadow, max(contact, castShadow));
+      nearestContact = min(nearestContact, dot(contactDelta, contactDelta));
+      nearestCast = min(nearestCast, dot(castDelta, castDelta));
     }
+    // Each Gaussian decreases with distance, so only the closest center
+    // determines its maximum. This is the same shadow with two exponentials.
+    let contactShadow = max(exp(-nearestContact * 48.0), exp(-nearestCast * 17.0) * 0.44);
     wood *= 1.0 - contactShadow * 0.16;
 
     if (params.moveState > 0.5 && params.moveState < 1.5) {

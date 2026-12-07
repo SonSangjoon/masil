@@ -1,12 +1,12 @@
-// Stamps both brushes into a persistent 960x540 coverage mask. One invocation
-// owns each texel, so max accumulation needs no atomics or CPU brush readback.
+// Stamp a rectangle of the persistent coverage mask. One invocation owns
+// each texel, so max accumulation needs no atomics or CPU brush readback.
 
 struct Uniforms {
   mask_size: vec2f,
+  work_origin: vec2u,
+  work_size: vec2u,
   radius: f32,
   feather: f32,
-  decay: f32,
-  clear_epsilon: f32,
 };
 
 struct BrushState {
@@ -38,6 +38,14 @@ fn ink_noise(point: vec2f) -> f32 {
 fn capsule_coverage(texel: vec2f, brush: BrushState) -> f32 {
   let a = brush.prev * uniforms.mask_size;
   let b = brush.current * uniforms.mask_size;
+  // Outside the maximum radius, paper tooth and feather cannot add any ink.
+  let extent = vec2f(
+    max(uniforms.radius, max(brush.radius, brush.prev_radius)) +
+    1.2 + uniforms.feather * 0.5
+  );
+  if (any(texel < min(a, b) - extent) || any(texel > max(a, b) + extent)) {
+    return 0.0;
+  }
   let ab = b - a;
   let t = clamp(dot(texel - a, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
   let d = distance(texel, a + ab * t);
@@ -79,13 +87,14 @@ fn capsule_coverage(texel: vec2f, brush: BrushState) -> f32 {
 @compute @workgroup_size(64)
 fn cs_main(@builtin(global_invocation_id) gid: vec3u) {
   let width = u32(uniforms.mask_size.x);
-  let total = width * u32(uniforms.mask_size.y);
-  let index = gid.x;
-  if (index >= total) {
+  let stride = uniforms.work_size.x;
+  if (gid.x >= stride * uniforms.work_size.y) {
     return;
   }
 
-  let texel = vec2f(f32(index % width), f32(index / width)) + vec2f(0.5);
+  let pixel = uniforms.work_origin + vec2u(gid.x % stride, gid.x / stride);
+  let index = pixel.y * width + pixel.x;
+  let texel = vec2f(pixel) + vec2f(0.5);
   var coverage = 0.0;
   for (var i = 0u; i < BRUSH_COUNT; i = i + 1u) {
     let brush = brushes[i];
@@ -97,16 +106,8 @@ fn cs_main(@builtin(global_invocation_id) gid: vec3u) {
     coverage = max(coverage, capsule_coverage(texel, brush));
   }
 
-  let previous = mask[index];
-  // Snap tiny values to zero below so fully fogged texels can stay idle.
-  if (previous <= 0.0 && coverage <= 0.0) {
-    return;
+  // The mask has no decay, and values below this threshold are never stored.
+  if (coverage >= 1.0 / 255.0) {
+    mask[index] = min(max(mask[index], coverage), 1.0);
   }
-
-  let faded = previous * uniforms.decay;
-  var next = max(faded, coverage);
-  if (next < uniforms.clear_epsilon) {
-    next = 0.0;
-  }
-  mask[index] = min(next, 1.0);
 }

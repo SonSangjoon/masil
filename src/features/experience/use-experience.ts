@@ -15,6 +15,7 @@ import type {
 } from "@/features/webmcp/types";
 import { useMasilWebMcpProvider } from "@/features/webmcp/use-masil-webmcp-provider";
 
+import { useDesktopStarted } from "./components/desktop-boundary";
 import {
   ACTIVITY_CAPTIONS,
   localizeSessionState,
@@ -36,11 +37,17 @@ import {
 } from "./tool-handlers";
 
 export function useExperience() {
+  const desktopStarted = useDesktopStarted();
   const [language, setLanguage] = useState<Language>("ko");
   const [session, setSession] = useState<DemoSession>(INITIAL_SESSION);
   const [presence, setVisiblePresence] = useState<Presence>("ready");
   const [invocations, setInvocations] = useState<WebMcpInvocationRecord[]>([]);
-  const [logsOpen, setLogsOpen] = useState(false);
+  // Null means the drawer has never opened, so it need not load at startup.
+  const [drawerOpen, setDrawerOpen] = useState<boolean | null>(null);
+  const logsOpen = drawerOpen === true;
+  const setLogsOpen = useCallback((open: boolean) => {
+    setDrawerOpen((previous) => (!open && previous === null ? null : open));
+  }, []);
   const [webMcpDrawerView, setWebMcpDrawerView] =
     useState<WebMcpDrawerView>("overview");
   const [logsTab, setLogsTab] = useState<InspectorTab>("history");
@@ -317,6 +324,7 @@ export function useExperience() {
       janggiTools,
       supportTools,
       resetToHome,
+      setLogsOpen,
       setPresence,
       updateSession,
       calligraphyInputModeRef,
@@ -338,7 +346,7 @@ export function useExperience() {
     executeTool("masil_create_local_handoff", {
       seenRevision: sessionRef.current.revision,
     });
-  const webMcpStatus = useMasilWebMcpProvider(executeTool);
+  const webMcpStatus = useMasilWebMcpProvider(executeTool, desktopStarted);
 
   return {
     session,
@@ -353,6 +361,7 @@ export function useExperience() {
     invocations,
     webMcpStatus,
     logsOpen,
+    drawerLoaded: drawerOpen !== null,
     setLogsOpen,
     logsTab,
     webMcpDrawerView,

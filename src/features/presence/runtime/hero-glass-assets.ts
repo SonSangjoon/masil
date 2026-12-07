@@ -4,39 +4,28 @@ import {
   createHeroGlassAssets,
   type HeroGlassAssets,
 } from "./hero-glass-assets-core";
-import { HERO_ENVIRONMENT_URL } from "./hero-glass-asset-urls";
 export type { HeroGlassAssets } from "./hero-glass-assets-core";
 
-/** Browser asset adapter: fetch + createImageBitmap, with GPU decoding shared with Node. */
+/** Read pixels from the preloaded studio image for the GPU cubemap. */
 export async function loadHeroGlassAssets(
   gpu: Gpu,
-  response: Response,
-  signal?: AbortSignal
+  environment: Promise<HTMLImageElement>,
+  signal?: AbortSignal,
 ): Promise<HeroGlassAssets> {
-  if (!response.ok) {
-    throw new Error(`Failed to load ${HERO_ENVIRONMENT_URL}: HTTP ${response.status}`);
-  }
-  const environmentBlob = await response.blob();
+  const image = await environment;
   signal?.throwIfAborted();
-  const bitmap = await createImageBitmap(environmentBlob);
-  try {
-    signal?.throwIfAborted();
-    const canvas = createPixelCanvas(bitmap.width, bitmap.height);
-    const context = canvas.getContext("2d", {
-      willReadFrequently: true,
-    }) as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
-    if (!context) throw new Error("Could not decode the hero cubemap atlas.");
-    context.drawImage(bitmap, 0, 0);
-    const pixels = context.getImageData(0, 0, bitmap.width, bitmap.height).data;
-    signal?.throwIfAborted();
-    return createHeroGlassAssets(gpu, {
-      width: bitmap.width,
-      height: bitmap.height,
-      data: pixels,
-    });
-  } finally {
-    bitmap.close();
-  }
+  const { naturalWidth: width, naturalHeight: height } = image;
+  const canvas = createPixelCanvas(width, height);
+  const context = canvas.getContext("2d", {
+    willReadFrequently: true,
+  }) as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
+  if (!context) throw new Error("Could not decode the hero cubemap atlas.");
+  context.drawImage(image, 0, 0);
+  return createHeroGlassAssets(gpu, {
+    width,
+    height,
+    data: context.getImageData(0, 0, width, height).data,
+  });
 }
 
 function createPixelCanvas(

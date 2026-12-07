@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useRef, useState, useLayoutEffect } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { Pause, Play } from "lucide-react";
 import { AutomaticMotionPaused } from "../use-rotating-prompt";
 
@@ -34,8 +41,17 @@ import {
   HomeScreen,
 } from "./activity-screens";
 import { SupportOverlay } from "@/features/support-demo/components/support-overlay";
-import { EventLogDrawer, MasilHeaderControls } from "./webmcp-panel";
+import { MasilHeaderControls } from "./experience-controls";
 import { useDesktopSuspended } from "./desktop-boundary";
+
+const loadEventLogDrawer = () => import("./webmcp-panel");
+const EventLogDrawer = lazy(async () => ({
+  default: (await loadEventLogDrawer()).EventLogDrawer,
+}));
+
+function prepareEventLogDrawer() {
+  void loadEventLogDrawer().catch(() => {});
+}
 
 export function MasilExperience() {
   const suspended = useDesktopSuspended();
@@ -52,6 +68,7 @@ export function MasilExperience() {
     invocations,
     webMcpStatus,
     logsOpen,
+    drawerLoaded,
     setLogsOpen,
     logsTab,
     webMcpDrawerView,
@@ -62,6 +79,7 @@ export function MasilExperience() {
     calligraphyCanvasRef,
     cameraRequest,
     characterRequest,
+    drawWithoutCamera,
     chooseCharacter,
     handleCameraStateChange,
   } = calligraphy;
@@ -235,6 +253,7 @@ export function MasilExperience() {
           <HomeScreen
             language={language}
             caption={visibleCaption}
+            onPrepareConnectionGuide={prepareEventLogDrawer}
             onOpenConnectionGuide={() => {
               setWebMcpDrawerView("connection");
               setLogsOpen(true);
@@ -268,6 +287,7 @@ export function MasilExperience() {
                 calligraphyCanvasRef={calligraphyCanvasRef}
                 cameraRequest={cameraRequest}
                 characterRequest={characterRequest}
+                drawWithoutCamera={drawWithoutCamera}
                 language={language}
                 session={session}
                 onCharacterChoice={chooseCharacter}
@@ -312,40 +332,44 @@ export function MasilExperience() {
           </section>
         )}
 
-        <EventLogDrawer
-          invocations={invocations}
-          language={language}
-          onClose={() => {
-            if (suspended) return;
-            void executeTool(
-              "masil_set_webmcp_panel",
-              { open: false, tab: logsTab },
-              "person",
-            );
-          }}
-          onBackToOverview={() => setWebMcpDrawerView("overview")}
-          onOpenConnectionGuide={() => setWebMcpDrawerView("connection")}
-          onOpenActivity={(activity) => {
-            void executeTool(
-              "masil_set_webmcp_panel",
-              { open: false, tab: logsTab },
-              "person",
-            );
-            void executeTool("masil_open_activity", { activity }, "person");
-          }}
-          open={logsOpen}
-          tab={logsTab}
-          onTabChange={(tab) =>
-            void executeTool(
-              "masil_set_webmcp_panel",
-              { open: true, tab },
-              "person",
-            )
-          }
-          status={webMcpStatus}
-          toolCount={MASIL_TOOL_DESCRIPTORS.length}
-          view={webMcpDrawerView}
-        />
+        {drawerLoaded && (
+          <Suspense fallback={null}>
+            <EventLogDrawer
+              invocations={invocations}
+              language={language}
+              onClose={() => {
+                if (suspended) return;
+                void executeTool(
+                  "masil_set_webmcp_panel",
+                  { open: false, tab: logsTab },
+                  "person",
+                );
+              }}
+              onBackToOverview={() => setWebMcpDrawerView("overview")}
+              onOpenConnectionGuide={() => setWebMcpDrawerView("connection")}
+              onOpenActivity={(activity) => {
+                void executeTool(
+                  "masil_set_webmcp_panel",
+                  { open: false, tab: logsTab },
+                  "person",
+                );
+                void executeTool("masil_open_activity", { activity }, "person");
+              }}
+              open={logsOpen}
+              tab={logsTab}
+              onTabChange={(tab) =>
+                void executeTool(
+                  "masil_set_webmcp_panel",
+                  { open: true, tab },
+                  "person",
+                )
+              }
+              status={webMcpStatus}
+              toolCount={MASIL_TOOL_DESCRIPTORS.length}
+              view={webMcpDrawerView}
+            />
+          </Suspense>
+        )}
       </main>
 
       <header
@@ -400,6 +424,7 @@ export function MasilExperience() {
               "person",
             )
           }
+          onPreparePanel={prepareEventLogDrawer}
           onOpenPanel={() => {
             setWebMcpDrawerView("overview");
             void executeTool(

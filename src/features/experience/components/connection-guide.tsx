@@ -36,30 +36,6 @@ const WEBMCP_GUIDE_URL: Record<Language, string> = {
   en: "https://learn.chatgpt.com/docs/webmcp",
 };
 
-export function ConnectionGuideLink({
-  language,
-  onClick,
-  testId,
-}: {
-  language: Language;
-  onClick: () => void;
-  testId: string;
-}) {
-  return (
-    <Button
-      type="button"
-      variant="link"
-      size="sm"
-      className="h-auto px-0 text-[0.84rem] font-medium text-[#6f6761]"
-      onClick={onClick}
-      data-testid={testId}
-    >
-      {language === "ko" ? "에이전트 연결하기" : "Connect your Agent"}
-      <ArrowUpRight aria-hidden="true" data-icon="inline-end" />
-    </Button>
-  );
-}
-
 export function ConnectionGuidePanel({
   language,
   onBack,

@@ -72,6 +72,13 @@ body {
   background: var(--background);
 }
 
+/* Avoid flashing the server-rendered desktop scene on a small viewport. */
+@media (width < 1024px) or (height < 600px) or (any-hover: none) {
+  [data-desktop-initial] {
+    display: none;
+  }
+}
+
 .masil-shell {
   --masil-home-anchor: clamp(55svh, calc(40svh + 128px), 62svh);
   --masil-choice-anchor: 48svh;
@@ -361,19 +368,17 @@ button:not(:disabled),
 
 @keyframes masil-copy-arrive {
   from {
-    opacity: 0;
-    transform: translateY(10px);
-    filter: blur(4px);
+    opacity: 0.72;
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
-    filter: blur(0);
   }
 }
 
 .masil-copy-enter {
-  animation: masil-copy-arrive 340ms var(--masil-ease-out) both;
+  animation: masil-copy-arrive 160ms var(--masil-ease-out) both;
 }
 
 @keyframes masil-prompt-swap {
@@ -485,8 +490,8 @@ button:not(:disabled),
 
 @keyframes masil-world-arrive {
   from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.992);
+    opacity: 0.62;
+    transform: translateY(7px) scale(0.997);
   }
   to {
     opacity: 1;
@@ -495,7 +500,7 @@ button:not(:disabled),
 }
 
 .masil-world-enter {
-  animation: masil-world-arrive 360ms var(--masil-ease-out) both;
+  animation: masil-world-arrive 200ms var(--masil-ease-out) both;
 }
 
 @keyframes masil-confirm-arrive {
@@ -515,8 +520,8 @@ button:not(:disabled),
 
 @keyframes masil-support-arrive {
   from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.982);
+    opacity: 0.7;
+    transform: translateY(8px) scale(0.994);
   }
   to {
     opacity: 1;
@@ -525,7 +530,7 @@ button:not(:disabled),
 }
 
 .masil-support-panel {
-  animation: masil-support-arrive 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: masil-support-arrive 180ms var(--masil-ease-out) both;
 }
 
 .masil-shell:has(.masil-support-overlay) .masil-orb-stage {
