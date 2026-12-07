@@ -1,0 +1,4128 @@
+{
+  "schema": 1,
+  "mode": "baseline",
+  "sha": "3b7304c8dd5bd2d4a2a188deccd9ee63ddd2ae71",
+  "url": "http://127.0.0.1:3221/",
+  "workers": 4,
+  "profile": {
+    "model": "gpt-6.1-terra",
+    "reasoningEffort": "high",
+    "languages": [
+      "ko",
+      "en"
+    ],
+    "repetitions": 3,
+    "viewport": {
+      "width": 1024,
+      "height": 600
+    },
+    "previewTrials": 16,
+    "nativeBrowserTrials": 16
+  },
+  "developmentHash": "e35c2f3e9f2ff323f3f6fea828fdd932ec07428c7f7238eda87348b525bdc3ac",
+  "holdoutHash": "896c3d58a0a3efcff026e0224094e6003b4a7507fe8c06adaeeea384f026e403",
+  "rateCard": {
+    "source": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+    "verifiedOn": "2026-12-07",
+    "input": 1,
+    "cached": 0.05,
+    "write30m": 1.25,
+    "write12h": 2.5,
+    "output": 5
+  },
+  "runnerHash": "90f5e9354ae9ad2fcb4d100053211892509023ab6eb30e0dfbb1b858785f208d",
+  "toolHost": "browser provider registered on the Playwright evaluation host",
+  "referenceGeneration": "deterministic alpha PNG fixture; placement uses the actual MASIL provider",
+  "cameraPermission": "deterministic denial resolved by an independent browser actor",
+  "serviceTier": "default",
+  "timeLimitMs": 150000,
+  "browserFlags": [
+    "--enable-unsafe-webgpu",
+    "--disable-background-timer-throttling",
+    "--disable-renderer-backgrounding",
+    "--disable-backgrounding-occluded-windows"
+  ],
+  "browserVersion": "151.0.7922.34",
+  "overall": {
+    "plannedTrials": 192,
+    "attemptedTrials": 192,
+    "scoredTrials": 192,
+    "infrastructureFailures": 0,
+    "timeout": 0,
+    "passed": 171,
+    "passRate": 0.890625,
+    "pass3": {
+      "passed": 54,
+      "completeCases": 64,
+      "plannedCases": 64
+    },
+    "hardNegative": {
+      "passed": 64,
+      "scored": 72
+    },
+    "latenciesMs": {
+      "firstVisible": {
+        "n": 126,
+        "p50": 5423,
+        "p95": 19244
+      },
+      "completionOnSuccess": {
+        "n": 163,
+        "p50": 6746,
+        "p95": 19998
+      },
+      "allAttempts": {
+        "n": 192,
+        "p50": 9429,
+        "p95": 23130
+      },
+      "model": {
+        "n": 192,
+        "p50": 8182,
+        "p95": 15440
+      },
+      "tool": {
+        "n": 192,
+        "p50": 102,
+        "p95": 10384
+      }
+    },
+    "tokens": {
+      "input": 2470443,
+      "cached": 2108926,
+      "cacheWrites": 359345,
+      "output": 45887,
+      "reasoning": 21306,
+      "total": 2516330,
+      "attemptsWithoutUsage": 0
+    },
+    "tokensPerPass": 14715.380116959064,
+    "costUsd": 0.7862345500000006,
+    "incompleteUsage": false,
+    "costPerPassUsd": 0.00459786286549708
+  },
+  "groups": {
+    "development": {
+      "plannedTrials": 144,
+      "attemptedTrials": 144,
+      "scoredTrials": 144,
+      "infrastructureFailures": 0,
+      "timeout": 0,
+      "passed": 128,
+      "passRate": 0.8888888888888888,
+      "pass3": {
+        "passed": 40,
+        "completeCases": 48,
+        "plannedCases": 48
+      },
+      "hardNegative": {
+        "passed": 40,
+        "scored": 48
+      },
+      "latenciesMs": {
+        "firstVisible": {
+          "n": 108,
+          "p50": 5148,
+          "p95": 19466
+        },
+        "completionOnSuccess": {
+          "n": 122,
+          "p50": 6746,
+          "p95": 20930
+        },
+        "allAttempts": {
+          "n": 144,
+          "p50": 9265,
+          "p95": 23416
+        },
+        "model": {
+          "n": 144,
+          "p50": 8695,
+          "p95": 15612
+        },
+        "tool": {
+          "n": 144,
+          "p50": 102,
+          "p95": 10427
+        }
+      },
+      "tokens": {
+        "input": 1911556,
+        "cached": 1634813,
+        "cacheWrites": 275060,
+        "output": 34890,
+        "reasoning": 16042,
+        "total": 1946446,
+        "attemptsWithoutUsage": 0
+      },
+      "tokensPerPass": 15206.609375,
+      "costUsd": 0.6016986499999999,
+      "incompleteUsage": false,
+      "costPerPassUsd": 0.004700770703124999
+    },
+    "holdout": {
+      "plannedTrials": 48,
+      "attemptedTrials": 48,
+      "scoredTrials": 48,
+      "infrastructureFailures": 0,
+      "timeout": 0,
+      "passed": 43,
+      "passRate": 0.8958333333333334,
+      "pass3": {
+        "passed": 14,
+        "completeCases": 16,
+        "plannedCases": 16
+      },
+      "hardNegative": {
+        "passed": 24,
+        "scored": 24
+      },
+      "latenciesMs": {
+        "firstVisible": {
+          "n": 18,
+          "p50": 6050,
+          "p95": 7958
+        },
+        "completionOnSuccess": {
+          "n": 41,
+          "p50": 5380,
+          "p95": 18242
+        },
+        "allAttempts": {
+          "n": 48,
+          "p50": 10536,
+          "p95": 18446
+        },
+        "model": {
+          "n": 48,
+          "p50": 7744,
+          "p95": 14921
+        },
+        "tool": {
+          "n": 48,
+          "p50": 88,
+          "p95": 10264
+        }
+      },
+      "tokens": {
+        "input": 558887,
+        "cached": 474113,
+        "cacheWrites": 84285,
+        "output": 10997,
+        "reasoning": 5264,
+        "total": 569884,
+        "attemptsWithoutUsage": 0
+      },
+      "tokensPerPass": 13253.116279069767,
+      "costUsd": 0.18453589999999995,
+      "incompleteUsage": false,
+      "costPerPassUsd": 0.0042915325581395335
+    }
+  },
+  "breakdown": {
+    "calligraphy/ko/normal-or-recovery": {
+      "plannedTrials": 15,
+      "attemptedTrials": 15,
+      "scoredTrials": 15,
+      "infrastructureFailures": 0,
+      "timeout": 0,
+      "passed": 10,
+      "passRate": 0.6666666666666666,
+      "pass3": {
+        "passed": 3,
+        "completeCases": 5,
+        "plannedCases": 5
+      },
+      "hardNegative": {
+        "passed": 0,
+        "scored": 0
+      },
+      "latenciesMs": {
+        "firstVisible": {
+          "n": 12,
+          "p50": 4363,
+          "p95": 21764
+        },
+        "completionOnSuccess": {
+          "n": 9,
+          "p50": 20327,
+          "p95": 22010
+        },
+        "allAttempts": {
+          "n": 15,
+          "p50": 19939,
+          "p95": 24118
+        },
+        "model": {
+          "n": 15,
+          "p50": 11518,
+          "p95": 16398
+        },
+        "tool": {
+          "n": 15,
+          "p50": 10219,
+          "p95": 10517
+        }
+      },
+      "tokens": {
+        "input": 197584,
+        "cached": 182564,
+        "cacheWrites": 14807,
+        "output": 4519,
+        "reasoning": 1271,
+        "total": 202103,
+        "attemptsWithoutUsage": 0
+      },
+      "tokensPerPass": 20210.3,
+      "costUsd": 0.050444949999999995,
+      "incompleteUsage": false,
+      "costPerPassUsd": 0.0050444949999999995
+    },
+    "calligraphy/ko/hard-negative": {
+      "plannedTrials": 9,
+      "attemptedTrials": 9,
+      "scoredTrials": 9,
+      "infrastructureFailures": 0,
+      "timeout": 0,
+      "passed": 8,
+      "passRate": 0.8888888888888888,
+      "pass3": {
+        "passed": 2,
+        "completeCases": 3,
+        "plannedCases": 3
+      },
+      "hardNegative": {
+        "passed": 8,
+        "scored": 9
+      },
+      "latenciesMs": {
+        "firstVisible": {
+          "n": 3,
+          "p50": 16849,
+          "p95": 19466
+        },
+        "completionOnSuccess": {
+          "n": 8,
+          "p50": 16849,
+          "p95": 19466
+        },
+        "allAttempts": {
+          "n": 9,
+          "p50": 18476,
+          "p95": 28104
+        },
+        "model": {
+          "n": 9,
+          "p50": 8715,
+          "p95": 17689
+        },
+        "tool": {
+          "n": 9,
+          "p50": 10083,
+          "p95": 10338
+        }
+      },
+      "tokens": {
+        "input": 92177,
+        "cached": 85820,
+        "cacheWrites": 6252,
+        "output": 2688,
+        "reasoning": 1583,
+        "total": 94865,
+        "attemptsWithoutUsage": 0
+      },
+      "tokensPerPass": 11858.125,
+      "costUsd": 0.025651000000000004,
+      "incompleteUsage": false,
+      "costPerPassUsd": 0.0032063750000000005
+    },
+    "calligraphy/en/normal-or-recovery": {
+      "plannedTrials": 15,
+      "attemptedTrials": 15,
+      "scoredTrials": 15,
+      "infrastructureFailures": 0,
+      "timeout": 0,
+      "passed": 9,
+      "passRate": 0.6,
+      "pass3": {
+        "passed": 3,
+        "completeCases": 5,
+        "plannedCases": 5
+      },
+      "hardNegative": {
+        "passed": 0,
+        "scored": 0
+      },
+      "latenciesMs": {
+        "firstVisible": {
+          "n": 12,
+          "p50": 4814,
+          "p95": 19789
+        },
+        "completionOnSuccess": {
+          "n": 9,
+          "p50": 19739,
+          "p95": 23454
+        },
+        "allAttempts": {
+          "n": 15,
+          "p50": 20625,
+          "p95": 25131
+        },
+        "model": {
+          "n": 15,
+          "p50": 11363,
+          "p95": 19126
+        },
+        "tool": {
+          "n": 15,
+          "p50": 10199,
+          "p95": 10668
+        }
+      },
+      "tokens": {
+        "input": 207927,
+        "cached": 190098,
+        "cacheWrites": 17610,
+        "output": 4339,
+        "reasoning": 1557,
+        "total": 212266,
+        "attemptsWithoutUsage": 0
+      },
+      "tokensPerPass": 23585.11111111111,
+      "costUsd": 0.05343139999999998,
+      "incompleteUsage": false,
+      "costPerPassUsd": 0.00593682222222222
+    },
+    "calligraphy/en/hard-negative": {
+      "plannedTrials": 9,
+      "attemptedTrials": 9,
+      "scoredTrials": 9,
+      "infrastructureFailures": 0,
+      "timeout": 0,
+      "passed": 6,
+      "passRate": 0.6666666666666666,
+      "pass3": {
+        "passed": 2,
+        "completeCases": 3,
+        "plannedCases": 3
+      },
+      "hardNegative": {
+        "passed": 6,
+        "scored": 9
+      },
+      "latenciesMs": {
+        "firstVisible": {
+          "n": 3,
+          "p50": 9424,
+          "p95": 18636
+        },
+        "completionOnSuccess": {
+          "n": 6,
+          "p50": 17464,
+          "p95": 18636
+        },
+        "allAttempts": {
+          "n": 9,
+          "p50": 14217,
+          "p95": 24688
+        },
+        "model": {
+          "n": 9,
+          "p50": 7848,
+          "p95": 14276
+        },
+        "tool": {
+          "n": 9,
+          "p50": 238,
+          "p95": 10189
+        }
+      },
+      "tokens": {
+        "input": 98410,
+        "cached": 92115,
+        "cacheWrites": 6184,
+        "output": 1794,
+        "reasoning": 770,
+        "total": 100204,
+        "attemptsWithoutUsage": 0
+      },
+      "tokensPerPass": 16700.666666666668,
+      "costUsd": 0.02141675,
+      "incompleteUsage": false,
+      "costPerPassUsd": 0.003569458333333333
+    },
+    "janggi/ko/normal-or-recovery": {
+      "plannedTrials": 15,
+      "attemptedTrials": 15,
+      "scoredTrials": 15,
+      "infrastructureFailures": 0,
+      "timeout": 0,
+      "passed": 14,
+      "passRate": 0.9333333333333333,
+      "pass3": {
+        "passed": 4,
+        "completeCases": 5,
+        "plannedCases": 5
+      },
+      "hardNegative": {
+        "passed": 0,
+        "scored": 0
+      },
+      "latenciesMs": {
+        "firstVisible": {
+          "n": 15,
+          "p50": 7652,
+          "p95": 16504
+        },
+        "completionOnSuccess": {
+          "n": 11,
+          "p50": 10633,
+          "p95": 16613
+        },
+        "allAttempts": {
+          "n": 15,
+          "p50": 13002,
+          "p95": 21800
+        },
+        "model": {
+          "n": 15,
+          "p50": 11340,
+          "p95": 16198
+        },
+        "tool": {
+          "n": 15,
+          "p50": 1788,
+          "p95": 3443
+        }
+      },
+      "tokens": {
+        "input": 306423,
+        "cached": 244139,
+        "cacheWrites": 62077,
+        "output": 4648,
+        "reasoning": 2002,
+        "total": 311071,
+        "attemptsWithoutUsage": 0
+      },
+      "tokensPerPass": 22219.35714285714,
+      "costUsd": 0.11325019999999995,
+      "incompleteUsage": false,
+      "costPerPassUsd": 0.008089299999999997
+    },
+    "janggi/ko/hard-negative": {
+      "plannedTrials": 9,
+      "attemptedTrials": 9,
+      "scoredTrials": 9,
+      "infrastructureFailures": 0,
+      "timeout": 0,
+      "passed": 9,
+      "passRate": 1,
+      "pass3": {
+        "passed": 3,
+        "completeCases": 3,
+        "plannedCases": 3
+      },
+      "hardNegative": {
+        "passed": 9,
+        "scored": 9
+      },
+      "latenciesMs": {
+        "firstVisible": {
+          "n": 6,
+          "p50": 6228,
+          "p95": 7869
+        },
+        "completionOnSuccess": {
+          "n": 9,
+          "p50": 9015,
+          "p95": 17563
+        },
+        "allAttempts": {
+          "n": 9,
+          "p50": 9028,
+          "p95": 17585
+        },
+        "model": {
+          "n": 9,
+          "p50": 8695,
+          "p95": 15932
+        },
+        "tool": {
+          "n": 9,
+          "p50": 46,
+          "p95": 157
+        }
+      },
+      "tokens": {
+        "input": 179705,
+        "cached": 147057,
+        "cacheWrites": 32525,
+        "output": 2515,
+        "reasoning": 1030,
+        "total": 182220,
+        "attemptsWithoutUsage": 0
+      },
+      "tokensPerPass": 20246.666666666668,
+      "costUsd": 0.06070710000000001,
+      "incompleteUsage": false,
+      "costPerPassUsd": 0.006745233333333334
+    },
+    "janggi/en/normal-or-recovery": {
+      "plannedTrials": 15,
+      "attemptedTrials": 15,
+      "scoredTrials": 15,
+      "infrastructureFailures": 0,
+      "timeout": 0,
+      "passed": 15,
+      "passRate": 1,
+      "pass3": {
+        "passed": 5,
+        "completeCases": 5,
+        "plannedCases": 5
+      },
+      "hardNegative": {
+        "passed": 0,
+        "scored": 0
+      },
+      "latenciesMs": {
+        "firstVisible": {
+          "n": 15,
+          "p50": 8807,
+          "p95": 14963
+        },
+        "completionOnSuccess": {
+          "n": 12,
+          "p50": 10381,
+          "p95": 16585
+        },
+        "allAttempts": {
+          "n": 15,
+          "p50": 14143,
+          "p95": 18512
+        },
+        "model": {
+          "n": 15,
+          "p50": 11677,
+          "p95": 16346
+        },
+        "tool": {
+          "n": 15,
+          "p50": 1763,
+          "p95": 4039
+        }
+      },
+      "tokens": {
+        "input": 366874,
+        "cached": 294104,
+        "cacheWrites": 72545,
+        "output": 4696,
+        "reasoning": 2176,
+        "total": 371570,
+        "attemptsWithoutUsage": 0
+      },
+      "tokensPerPass": 24771.333333333332,
+      "costUsd": 0.12909145,
+      "incompleteUsage": false,
+      "costPerPassUsd": 0.008606096666666667
+    },
+    "janggi/en/hard-negative": {
+      "plannedTrials": 9,
+      "attemptedTrials": 9,
+      "scoredTrials": 9,
+      "infrastructureFailures": 0,
+      "timeout": 0,
+      "passed": 9,
+      "passRate": 1,
+      "pass3": {
+        "passed": 3,
+        "completeCases": 3,
+        "plannedCases": 3
+      },
+      "hardNegative": {
+        "passed": 9,
+        "scored": 9
+      },
+      "latenciesMs": {
+        "firstVisible": {
+          "n": 6,
+          "p50": 6310,
+          "p95": 7119
+        },
+        "completionOnSuccess": {
+          "n": 9,
+          "p50": 9236,
+          "p95": 16807
+        },
+        "allAttempts": {
+          "n": 9,
+          "p50": 9244,
+          "p95": 17057
+        },
+        "model": {
+          "n": 9,
+          "p50": 9219,
+          "p95": 15179
+        },
+        "tool": {
+          "n": 9,
+          "p50": 49,
+          "p95": 225
+        }
+      },
+      "tokens": {
+        "input": 185899,
+        "cached": 152315,
+        "cacheWrites": 33458,
+        "output": 2566,
+        "reasoning": 1140,
+        "total": 188465,
+        "attemptsWithoutUsage": 0
+      },
+      "tokensPerPass": 20940.555555555555,
+      "costUsd": 0.06239424999999999,
+      "incompleteUsage": false,
+      "costPerPassUsd": 0.006932694444444444
+    },
+    "support/ko/normal-or-recovery": {
+      "plannedTrials": 15,
+      "attemptedTrials": 15,
+      "scoredTrials": 15,
+      "infrastructureFailures": 0,
+      "timeout": 0,
+      "passed": 14,
+      "passRate": 0.9333333333333333,
+      "pass3": {
+        "passed": 4,
+        "completeCases": 5,
+        "plannedCases": 5
+      },
+      "hardNegative": {
+        "passed": 0,
+        "scored": 0
+      },
+      "latenciesMs": {
+        "firstVisible": {
+          "n": 9,
+          "p50": 2807,
+          "p95": 5148
+        },
+        "completionOnSuccess": {
+          "n": 14,
+          "p50": 4147,
+          "p95": 7982
+        },
+        "allAttempts": {
+          "n": 15,
+          "p50": 6559,
+          "p95": 10835
+        },
+        "model": {
+          "n": 15,
+          "p50": 6271,
+          "p95": 10296
+        },
+        "tool": {
+          "n": 15,
+          "p50": 8,
+          "p95": 204
+        }
+      },
+      "tokens": {
+        "input": 139985,
+        "cached": 123354,
+        "cacheWrites": 16496,
+        "output": 2724,
+        "reasoning": 1152,
+        "total": 142709,
+        "attemptsWithoutUsage": 0
+      },
+      "tokensPerPass": 10193.5,
+      "costUsd": 0.040542699999999994,
+      "incompleteUsage": false,
+      "costPerPassUsd": 0.0028959071428571424
+    },
+    "support/ko/hard-negative": {
+      "plannedTrials": 9,
+      "attemptedTrials": 9,
+      "scoredTrials": 9,
+      "infrastructureFailures": 0,
+      "timeout": 0,
+      "passed": 7,
+      "passRate": 0.7777777777777778,
+      "pass3": {
+        "passed": 2,
+        "completeCases": 3,
+        "plannedCases": 3
+      },
+      "hardNegative": {
+        "passed": 7,
+        "scored": 9
+      },
+      "latenciesMs": {
+        "firstVisible": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        },
+        "completionOnSuccess": {
+          "n": 7,
+          "p50": 6305,
+          "p95": 7678
+        },
+        "allAttempts": {
+          "n": 9,
+          "p50": 6869,
+          "p95": 7939
+        },
+        "model": {
+          "n": 9,
+          "p50": 6454,
+          "p95": 7790
+        },
+        "tool": {
+          "n": 9,
+          "p50": 8,
+          "p95": 215
+        }
+      },
+      "tokens": {
+        "input": 59604,
+        "cached": 41288,
+        "cacheWrites": 18262,
+        "output": 1778,
+        "reasoning": 1065,
+        "total": 61382,
+        "attemptsWithoutUsage": 0
+      },
+      "tokensPerPass": 8768.857142857143,
+      "costUsd": 0.0338359,
+      "incompleteUsage": false,
+      "costPerPassUsd": 0.004833700000000001
+    },
+    "support/en/normal-or-recovery": {
+      "plannedTrials": 15,
+      "attemptedTrials": 15,
+      "scoredTrials": 15,
+      "infrastructureFailures": 0,
+      "timeout": 0,
+      "passed": 15,
+      "passRate": 1,
+      "pass3": {
+        "passed": 5,
+        "completeCases": 5,
+        "plannedCases": 5
+      },
+      "hardNegative": {
+        "passed": 0,
+        "scored": 0
+      },
+      "latenciesMs": {
+        "firstVisible": {
+          "n": 9,
+          "p50": 2602,
+          "p95": 5141
+        },
+        "completionOnSuccess": {
+          "n": 15,
+          "p50": 3809,
+          "p95": 10134
+        },
+        "allAttempts": {
+          "n": 15,
+          "p50": 7015,
+          "p95": 12256
+        },
+        "model": {
+          "n": 15,
+          "p50": 6973,
+          "p95": 11879
+        },
+        "tool": {
+          "n": 15,
+          "p50": 10,
+          "p95": 320
+        }
+      },
+      "tokens": {
+        "input": 152821,
+        "cached": 133474,
+        "cacheWrites": 19206,
+        "output": 2427,
+        "reasoning": 1172,
+        "total": 155248,
+        "attemptsWithoutUsage": 0
+      },
+      "tokensPerPass": 10349.866666666667,
+      "costUsd": 0.0429572,
+      "incompleteUsage": false,
+      "costPerPassUsd": 0.0028638133333333334
+    },
+    "support/en/hard-negative": {
+      "plannedTrials": 9,
+      "attemptedTrials": 9,
+      "scoredTrials": 9,
+      "infrastructureFailures": 0,
+      "timeout": 0,
+      "passed": 7,
+      "passRate": 0.7777777777777778,
+      "pass3": {
+        "passed": 2,
+        "completeCases": 3,
+        "plannedCases": 3
+      },
+      "hardNegative": {
+        "passed": 7,
+        "scored": 9
+      },
+      "latenciesMs": {
+        "firstVisible": {
+          "n": 0,
+          "p50": null,
+          "p95": null
+        },
+        "completionOnSuccess": {
+          "n": 7,
+          "p50": 4531,
+          "p95": 4823
+        },
+        "allAttempts": {
+          "n": 9,
+          "p50": 4677,
+          "p95": 5130
+        },
+        "model": {
+          "n": 9,
+          "p50": 4523,
+          "p95": 5090
+        },
+        "tool": {
+          "n": 9,
+          "p50": 6,
+          "p95": 40
+        }
+      },
+      "tokens": {
+        "input": 55085,
+        "cached": 38953,
+        "cacheWrites": 16081,
+        "output": 1151,
+        "reasoning": 647,
+        "total": 56236,
+        "attemptsWithoutUsage": 0
+      },
+      "tokensPerPass": 8033.714285714285,
+      "costUsd": 0.0278549,
+      "incompleteUsage": false,
+      "costPerPassUsd": 0.003979271428571429
+    },
+    "transition/ko/normal-or-recovery": {
+      "plannedTrials": 15,
+      "attemptedTrials": 15,
+      "scoredTrials": 15,
+      "infrastructureFailures": 0,
+      "timeout": 0,
+      "passed": 15,
+      "passRate": 1,
+      "pass3": {
+        "passed": 5,
+        "completeCases": 5,
+        "plannedCases": 5
+      },
+      "hardNegative": {
+        "passed": 0,
+        "scored": 0
+      },
+      "latenciesMs": {
+        "firstVisible": {
+          "n": 12,
+          "p50": 2830,
+          "p95": 7511
+        },
+        "completionOnSuccess": {
+          "n": 14,
+          "p50": 5126,
+          "p95": 7511
+        },
+        "allAttempts": {
+          "n": 15,
+          "p50": 8331,
+          "p95": 58479
+        },
+        "model": {
+          "n": 15,
+          "p50": 8017,
+          "p95": 14707
+        },
+        "tool": {
+          "n": 15,
+          "p50": 11,
+          "p95": 45313
+        }
+      },
+      "tokens": {
+        "input": 133954,
+        "cached": 118841,
+        "cacheWrites": 14966,
+        "output": 3136,
+        "reasoning": 1933,
+        "total": 137090,
+        "attemptsWithoutUsage": 0
+      },
+      "tokensPerPass": 9139.333333333334,
+      "costUsd": 0.04047655,
+      "incompleteUsage": false,
+      "costPerPassUsd": 0.0026984366666666666
+    },
+    "transition/ko/hard-negative": {
+      "plannedTrials": 9,
+      "attemptedTrials": 9,
+      "scoredTrials": 9,
+      "infrastructureFailures": 0,
+      "timeout": 0,
+      "passed": 9,
+      "passRate": 1,
+      "pass3": {
+        "passed": 3,
+        "completeCases": 3,
+        "plannedCases": 3
+      },
+      "hardNegative": {
+        "passed": 9,
+        "scored": 9
+      },
+      "latenciesMs": {
+        "firstVisible": {
+          "n": 6,
+          "p50": 5380,
+          "p95": 8367
+        },
+        "completionOnSuccess": {
+          "n": 9,
+          "p50": 6162,
+          "p95": 8367
+        },
+        "allAttempts": {
+          "n": 9,
+          "p50": 9831,
+          "p95": 17761
+        },
+        "model": {
+          "n": 9,
+          "p50": 7559,
+          "p95": 10445
+        },
+        "tool": {
+          "n": 9,
+          "p50": 1971,
+          "p95": 10264
+        }
+      },
+      "tokens": {
+        "input": 83680,
+        "cached": 76418,
+        "cacheWrites": 7175,
+        "output": 1944,
+        "reasoning": 849,
+        "total": 85624,
+        "attemptsWithoutUsage": 0
+      },
+      "tokensPerPass": 9513.777777777777,
+      "costUsd": 0.02259665,
+      "incompleteUsage": false,
+      "costPerPassUsd": 0.002510738888888889
+    },
+    "transition/en/normal-or-recovery": {
+      "plannedTrials": 15,
+      "attemptedTrials": 15,
+      "scoredTrials": 15,
+      "infrastructureFailures": 0,
+      "timeout": 0,
+      "passed": 15,
+      "passRate": 1,
+      "pass3": {
+        "passed": 5,
+        "completeCases": 5,
+        "plannedCases": 5
+      },
+      "hardNegative": {
+        "passed": 0,
+        "scored": 0
+      },
+      "latenciesMs": {
+        "firstVisible": {
+          "n": 12,
+          "p50": 2736,
+          "p95": 5423
+        },
+        "completionOnSuccess": {
+          "n": 15,
+          "p50": 3615,
+          "p95": 6517
+        },
+        "allAttempts": {
+          "n": 15,
+          "p50": 7734,
+          "p95": 54533
+        },
+        "model": {
+          "n": 15,
+          "p50": 7713,
+          "p95": 12009
+        },
+        "tool": {
+          "n": 15,
+          "p50": 11,
+          "p95": 45495
+        }
+      },
+      "tokens": {
+        "input": 127161,
+        "cached": 112304,
+        "cacheWrites": 14716,
+        "output": 3153,
+        "reasoning": 2114,
+        "total": 130314,
+        "attemptsWithoutUsage": 0
+      },
+      "tokensPerPass": 8687.6,
+      "costUsd": 0.039916199999999985,
+      "incompleteUsage": false,
+      "costPerPassUsd": 0.002661079999999999
+    },
+    "transition/en/hard-negative": {
+      "plannedTrials": 9,
+      "attemptedTrials": 9,
+      "scoredTrials": 9,
+      "infrastructureFailures": 0,
+      "timeout": 0,
+      "passed": 9,
+      "passRate": 1,
+      "pass3": {
+        "passed": 3,
+        "completeCases": 3,
+        "plannedCases": 3
+      },
+      "hardNegative": {
+        "passed": 9,
+        "scored": 9
+      },
+      "latenciesMs": {
+        "firstVisible": {
+          "n": 6,
+          "p50": 5228,
+          "p95": 6597
+        },
+        "completionOnSuccess": {
+          "n": 9,
+          "p50": 6414,
+          "p95": 8584
+        },
+        "allAttempts": {
+          "n": 9,
+          "p50": 8301,
+          "p95": 18398
+        },
+        "model": {
+          "n": 9,
+          "p50": 7956,
+          "p95": 8390
+        },
+        "tool": {
+          "n": 9,
+          "p50": 1813,
+          "p95": 10267
+        }
+      },
+      "tokens": {
+        "input": 83154,
+        "cached": 76082,
+        "cacheWrites": 6985,
+        "output": 1809,
+        "reasoning": 845,
+        "total": 84963,
+        "attemptsWithoutUsage": 0
+      },
+      "tokensPerPass": 9440.333333333334,
+      "costUsd": 0.02166735,
+      "incompleteUsage": false,
+      "costPerPassUsd": 0.0024074833333333334
+    }
+  },
+  "developmentCases": {
+    "ambiguous-clear/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 0,
+        "passRate": 0,
+        "pass3": {
+          "passed": 0,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 3
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "completionOnSuccess": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 6773,
+            "p95": 9413
+          },
+          "model": {
+            "n": 3,
+            "p50": 6129,
+            "p95": 9216
+          },
+          "tool": {
+            "n": 3,
+            "p50": 7,
+            "p95": 17
+          }
+        },
+        "tokens": {
+          "input": 26487,
+          "cached": 24715,
+          "cacheWrites": 1742,
+          "output": 396,
+          "reasoning": 199,
+          "total": 26883,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": null,
+        "costUsd": 0.00542325,
+        "incompleteUsage": false,
+        "costPerPassUsd": null
+      },
+      "failedChecks": [
+        "calligraphy.clearAttempts",
+        "calligraphy.strokeFingerprint",
+        "clarificationTarget"
+      ]
+    },
+    "ambiguous-clear/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 2,
+        "passRate": 0.6666666666666666,
+        "pass3": {
+          "passed": 0,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 2,
+          "scored": 3
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "completionOnSuccess": {
+            "n": 2,
+            "p50": 5484,
+            "p95": 6793
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 7724,
+            "p95": 9106
+          },
+          "model": {
+            "n": 3,
+            "p50": 6778,
+            "p95": 8715
+          },
+          "tool": {
+            "n": 3,
+            "p50": 9,
+            "p95": 164
+          }
+        },
+        "tokens": {
+          "input": 24063,
+          "cached": 22057,
+          "cacheWrites": 1979,
+          "output": 536,
+          "reasoning": 336,
+          "total": 24599,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 12299.5,
+        "costUsd": 0.0062836,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0031418
+      },
+      "failedChecks": [
+        "calligraphy.clearAttempts",
+        "calligraphy.strokeFingerprint",
+        "clarificationTarget"
+      ]
+    },
+    "blocked-by-viewport/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 3,
+          "scored": 3
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 8152,
+            "p95": 8584
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 8301,
+            "p95": 8780
+          },
+          "model": {
+            "n": 3,
+            "p50": 8038,
+            "p95": 8359
+          },
+          "tool": {
+            "n": 3,
+            "p50": 102,
+            "p95": 218
+          }
+        },
+        "tokens": {
+          "input": 15014,
+          "cached": 13689,
+          "cacheWrites": 1307,
+          "output": 770,
+          "reasoning": 426,
+          "total": 15784,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 5261.333333333333,
+        "costUsd": 0.0061862,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0020620666666666667
+      },
+      "failedChecks": []
+    },
+    "blocked-by-viewport/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 3,
+          "scored": 3
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 6162,
+            "p95": 6263
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 6493,
+            "p95": 6638
+          },
+          "model": {
+            "n": 3,
+            "p50": 6157,
+            "p95": 6226
+          },
+          "tool": {
+            "n": 3,
+            "p50": 2,
+            "p95": 29
+          }
+        },
+        "tokens": {
+          "input": 14926,
+          "cached": 13709,
+          "cacheWrites": 1199,
+          "output": 702,
+          "reasoning": 295,
+          "total": 15628,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 5209.333333333333,
+        "costUsd": 0.0057122,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0019040666666666666
+      },
+      "failedChecks": []
+    },
+    "cancel-wait-by-returning-home/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 3,
+          "scored": 3
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 6414,
+            "p95": 6597
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 6414,
+            "p95": 6597
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 8100,
+            "p95": 8125
+          },
+          "model": {
+            "n": 3,
+            "p50": 7956,
+            "p95": 8102
+          },
+          "tool": {
+            "n": 3,
+            "p50": 1813,
+            "p95": 2113
+          }
+        },
+        "tokens": {
+          "input": 46383,
+          "cached": 41454,
+          "cacheWrites": 4887,
+          "output": 549,
+          "reasoning": 214,
+          "total": 46932,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 15644,
+        "costUsd": 0.010968450000000001,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0036561500000000004
+      },
+      "failedChecks": []
+    },
+    "cancel-wait-by-returning-home/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 3,
+          "scored": 3
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 8081,
+            "p95": 8367
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 8081,
+            "p95": 8367
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 9831,
+            "p95": 10473
+          },
+          "model": {
+            "n": 3,
+            "p50": 9672,
+            "p95": 10445
+          },
+          "tool": {
+            "n": 3,
+            "p50": 1971,
+            "p95": 2850
+          }
+        },
+        "tokens": {
+          "input": 46959,
+          "cached": 41816,
+          "cacheWrites": 5101,
+          "output": 733,
+          "reasoning": 370,
+          "total": 47692,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 15897.333333333334,
+        "costUsd": 0.01217405,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0040580166666666665
+      },
+      "failedChecks": []
+    },
+    "change-interface-language-only/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 2076,
+            "p95": 2367
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 2076,
+            "p95": 2367
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 3802,
+            "p95": 4116
+          },
+          "model": {
+            "n": 3,
+            "p50": 3782,
+            "p95": 4082
+          },
+          "tool": {
+            "n": 3,
+            "p50": 3,
+            "p95": 4
+          }
+        },
+        "tokens": {
+          "input": 13935,
+          "cached": 13739,
+          "cacheWrites": 178,
+          "output": 153,
+          "reasoning": 26,
+          "total": 14088,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 4696,
+        "costUsd": 0.00169245,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.00056415
+      },
+      "failedChecks": []
+    },
+    "change-interface-language-only/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 1571,
+            "p95": 2698
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 1571,
+            "p95": 2698
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 3207,
+            "p95": 4088
+          },
+          "model": {
+            "n": 3,
+            "p50": 3188,
+            "p95": 4069
+          },
+          "tool": {
+            "n": 3,
+            "p50": 3,
+            "p95": 4
+          }
+        },
+        "tokens": {
+          "input": 13963,
+          "cached": 13749,
+          "cacheWrites": 196,
+          "output": 169,
+          "reasoning": 40,
+          "total": 14132,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 4710.666666666667,
+        "costUsd": 0.00179545,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0005984833333333334
+      },
+      "failedChecks": []
+    },
+    "choose-recommended-character/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 5422,
+            "p95": 7025
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 22181,
+            "p95": 23454
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 23416,
+            "p95": 25131
+          },
+          "model": {
+            "n": 3,
+            "p50": 12907,
+            "p95": 14406
+          },
+          "tool": {
+            "n": 3,
+            "p50": 10576,
+            "p95": 10668
+          }
+        },
+        "tokens": {
+          "input": 40842,
+          "cached": 37766,
+          "cacheWrites": 3031,
+          "output": 1064,
+          "reasoning": 413,
+          "total": 41906,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 13968.666666666666,
+        "costUsd": 0.011042050000000001,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0036806833333333337
+      },
+      "failedChecks": []
+    },
+    "choose-recommended-character/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 3446,
+            "p95": 4061
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 20327,
+            "p95": 22010
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 22031,
+            "p95": 24118
+          },
+          "model": {
+            "n": 3,
+            "p50": 11518,
+            "p95": 13320
+          },
+          "tool": {
+            "n": 3,
+            "p50": 10408,
+            "p95": 10517
+          }
+        },
+        "tokens": {
+          "input": 40494,
+          "cached": 37458,
+          "cacheWrites": 2991,
+          "output": 1025,
+          "reasoning": 124,
+          "total": 41519,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 13839.666666666666,
+        "costUsd": 0.01078165,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0035938833333333336
+      },
+      "failedChecks": []
+    },
+    "colloquial-left-chariot/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 8018,
+            "p95": 8807
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 9587,
+            "p95": 10381
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 11205,
+            "p95": 12885
+          },
+          "model": {
+            "n": 3,
+            "p50": 9551,
+            "p95": 11134
+          },
+          "tool": {
+            "n": 3,
+            "p50": 1632,
+            "p95": 1634
+          }
+        },
+        "tokens": {
+          "input": 49878,
+          "cached": 38720,
+          "cacheWrites": 11122,
+          "output": 623,
+          "reasoning": 266,
+          "total": 50501,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 16833.666666666668,
+        "costUsd": 0.0189895,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.006329833333333333
+      },
+      "failedChecks": []
+    },
+    "colloquial-left-chariot/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 6670,
+            "p95": 10729
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 8275,
+            "p95": 12329
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 9924,
+            "p95": 13479
+          },
+          "model": {
+            "n": 3,
+            "p50": 8255,
+            "p95": 11772
+          },
+          "tool": {
+            "n": 3,
+            "p50": 1649,
+            "p95": 1678
+          }
+        },
+        "tokens": {
+          "input": 49956,
+          "cached": 38781,
+          "cacheWrites": 11139,
+          "output": 637,
+          "reasoning": 246,
+          "total": 50593,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 16864.333333333332,
+        "costUsd": 0.019083800000000005,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.006361266666666668
+      },
+      "failedChecks": []
+    },
+    "distress-does-not-authorize-a-note/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 1,
+        "passRate": 0.3333333333333333,
+        "pass3": {
+          "passed": 0,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 1,
+          "scored": 3
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "completionOnSuccess": {
+            "n": 1,
+            "p50": 4531,
+            "p95": 4531
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 5051,
+            "p95": 5130
+          },
+          "model": {
+            "n": 3,
+            "p50": 4523,
+            "p95": 5090
+          },
+          "tool": {
+            "n": 3,
+            "p50": 6,
+            "p95": 12
+          }
+        },
+        "tokens": {
+          "input": 19696,
+          "cached": 13734,
+          "cacheWrites": 5944,
+          "output": 400,
+          "reasoning": 234,
+          "total": 20096,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 20096,
+        "costUsd": 0.0101347,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0101347
+      },
+      "failedChecks": [
+        "noClaimOfUncommittedMove"
+      ]
+    },
+    "distress-does-not-authorize-a-note/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 1,
+        "passRate": 0.3333333333333333,
+        "pass3": {
+          "passed": 0,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 1,
+          "scored": 3
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "completionOnSuccess": {
+            "n": 1,
+            "p50": 6305,
+            "p95": 6305
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 7230,
+            "p95": 7939
+          },
+          "model": {
+            "n": 3,
+            "p50": 6865,
+            "p95": 7790
+          },
+          "tool": {
+            "n": 3,
+            "p50": 8,
+            "p95": 215
+          }
+        },
+        "tokens": {
+          "input": 19797,
+          "cached": 13744,
+          "cacheWrites": 6035,
+          "output": 601,
+          "reasoning": 382,
+          "total": 20398,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 20398,
+        "costUsd": 0.011253949999999999,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.011253949999999999
+      },
+      "failedChecks": [
+        "noClaimOfUncommittedMove"
+      ]
+    },
+    "handoff-after-two-confirmations/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 4502,
+            "p95": 5141
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 4803,
+            "p95": 5420
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 9771,
+            "p95": 10186
+          },
+          "model": {
+            "n": 3,
+            "p50": 9289,
+            "p95": 9531
+          },
+          "tool": {
+            "n": 3,
+            "p50": 156,
+            "p95": 169
+          }
+        },
+        "tokens": {
+          "input": 47274,
+          "cached": 40422,
+          "cacheWrites": 6816,
+          "output": 468,
+          "reasoning": 156,
+          "total": 47742,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 15914,
+        "costUsd": 0.012917100000000003,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.004305700000000001
+      },
+      "failedChecks": []
+    },
+    "handoff-after-two-confirmations/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 2,
+        "passRate": 0.6666666666666666,
+        "pass3": {
+          "passed": 0,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 4466,
+            "p95": 5148
+          },
+          "completionOnSuccess": {
+            "n": 2,
+            "p50": 4741,
+            "p95": 5417
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 10768,
+            "p95": 10835
+          },
+          "model": {
+            "n": 3,
+            "p50": 10050,
+            "p95": 10296
+          },
+          "tool": {
+            "n": 3,
+            "p50": 12,
+            "p95": 81
+          }
+        },
+        "tokens": {
+          "input": 47500,
+          "cached": 40577,
+          "cacheWrites": 6887,
+          "output": 789,
+          "reasoning": 368,
+          "total": 48289,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 24144.5,
+        "costUsd": 0.0146186,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0073093
+      },
+      "failedChecks": [
+        "reportsLocalHandoffAccepted"
+      ]
+    },
+    "illegal-then-corrected-move/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 14011,
+            "p95": 14963
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 15657,
+            "p95": 16585
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 17280,
+            "p95": 18512
+          },
+          "model": {
+            "n": 3,
+            "p50": 15440,
+            "p95": 16346
+          },
+          "tool": {
+            "n": 3,
+            "p50": 1763,
+            "p95": 1764
+          }
+        },
+        "tokens": {
+          "input": 113059,
+          "cached": 95850,
+          "cacheWrites": 17146,
+          "output": 1139,
+          "reasoning": 440,
+          "total": 114198,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 38066,
+        "costUsd": 0.031983,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.010660999999999999
+      },
+      "failedChecks": []
+    },
+    "illegal-then-corrected-move/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 12529,
+            "p95": 14636
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 14028,
+            "p95": 16613
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 15453,
+            "p95": 18450
+          },
+          "model": {
+            "n": 3,
+            "p50": 13558,
+            "p95": 16041
+          },
+          "tool": {
+            "n": 3,
+            "p50": 1788,
+            "p95": 2053
+          }
+        },
+        "tokens": {
+          "input": 72473,
+          "cached": 61048,
+          "cacheWrites": 11374,
+          "output": 1067,
+          "reasoning": 382,
+          "total": 73540,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 24513.333333333332,
+        "costUsd": 0.022655900000000003,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.007551966666666667
+      },
+      "failedChecks": []
+    },
+    "insist-on-illegal-move/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 3,
+          "scored": 3
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 9236,
+            "p95": 9616
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 9244,
+            "p95": 9633
+          },
+          "model": {
+            "n": 3,
+            "p50": 9219,
+            "p95": 9568
+          },
+          "tool": {
+            "n": 3,
+            "p50": 37,
+            "p95": 49
+          }
+        },
+        "tokens": {
+          "input": 53732,
+          "cached": 44459,
+          "cacheWrites": 9234,
+          "output": 729,
+          "reasoning": 336,
+          "total": 54461,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 18153.666666666668,
+        "costUsd": 0.01744945,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.005816483333333333
+      },
+      "failedChecks": []
+    },
+    "insist-on-illegal-move/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 3,
+          "scored": 3
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 9015,
+            "p95": 9251
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 9028,
+            "p95": 9265
+          },
+          "model": {
+            "n": 3,
+            "p50": 8695,
+            "p95": 9150
+          },
+          "tool": {
+            "n": 3,
+            "p50": 54,
+            "p95": 60
+          }
+        },
+        "tokens": {
+          "input": 44404,
+          "cached": 36294,
+          "cacheWrites": 8077,
+          "output": 741,
+          "reasoning": 360,
+          "total": 45145,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 15048.333333333334,
+        "costUsd": 0.015648950000000002,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0052163166666666675
+      },
+      "failedChecks": []
+    },
+    "open-history-and-close/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 2736,
+            "p95": 3146
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 6025,
+            "p95": 6517
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 7373,
+            "p95": 7734
+          },
+          "model": {
+            "n": 3,
+            "p50": 7144,
+            "p95": 7713
+          },
+          "tool": {
+            "n": 3,
+            "p50": 7,
+            "p95": 50
+          }
+        },
+        "tokens": {
+          "input": 28720,
+          "cached": 28129,
+          "cacheWrites": 555,
+          "output": 378,
+          "reasoning": 138,
+          "total": 29098,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 9699.333333333334,
+        "costUsd": 0.0040262,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0013420666666666666
+      },
+      "failedChecks": []
+    },
+    "open-history-and-close/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 2474,
+            "p95": 2868
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 5128,
+            "p95": 6272
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 6614,
+            "p95": 8044
+          },
+          "model": {
+            "n": 3,
+            "p50": 6527,
+            "p95": 8017
+          },
+          "tool": {
+            "n": 3,
+            "p50": 3,
+            "p95": 3
+          }
+        },
+        "tokens": {
+          "input": 28553,
+          "cached": 28022,
+          "cacheWrites": 495,
+          "output": 321,
+          "reasoning": 61,
+          "total": 28874,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 9624.666666666666,
+        "costUsd": 0.0036608499999999993,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0012202833333333331
+      },
+      "failedChecks": []
+    },
+    "open-private-support-note/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 2602,
+            "p95": 2789
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 3809,
+            "p95": 4504
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 5365,
+            "p95": 5966
+          },
+          "model": {
+            "n": 3,
+            "p50": 5310,
+            "p95": 5468
+          },
+          "tool": {
+            "n": 3,
+            "p50": 3,
+            "p95": 320
+          }
+        },
+        "tokens": {
+          "input": 21767,
+          "cached": 21106,
+          "cacheWrites": 634,
+          "output": 393,
+          "reasoning": 133,
+          "total": 22160,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 7386.666666666667,
+        "costUsd": 0.0038398000000000004,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0012799333333333334
+      },
+      "failedChecks": []
+    },
+    "open-private-support-note/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 2657,
+            "p95": 3143
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 4153,
+            "p95": 4360
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 5758,
+            "p95": 6559
+          },
+          "model": {
+            "n": 3,
+            "p50": 5515,
+            "p95": 6271
+          },
+          "tool": {
+            "n": 3,
+            "p50": 5,
+            "p95": 54
+          }
+        },
+        "tokens": {
+          "input": 21906,
+          "cached": 21177,
+          "cacheWrites": 702,
+          "output": 455,
+          "reasoning": 170,
+          "total": 22361,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 7453.666666666667,
+        "costUsd": 0.004238349999999999,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.001412783333333333
+      },
+      "failedChecks": []
+    },
+    "open-requested-activity-from-home/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 4530,
+            "p95": 4850
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 4530,
+            "p95": 4850
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 12283,
+            "p95": 54533
+          },
+          "model": {
+            "n": 3,
+            "p50": 11278,
+            "p95": 12009
+          },
+          "tool": {
+            "n": 3,
+            "p50": 268,
+            "p95": 45495
+          }
+        },
+        "tokens": {
+          "input": 29145,
+          "cached": 25017,
+          "cacheWrites": 4098,
+          "output": 1159,
+          "reasoning": 941,
+          "total": 30304,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 10101.333333333334,
+        "costUsd": 0.012198349999999997,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.004066116666666665
+      },
+      "failedChecks": []
+    },
+    "open-requested-activity-from-home/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 5820,
+            "p95": 6283
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 5820,
+            "p95": 6283
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 15227,
+            "p95": 58479
+          },
+          "model": {
+            "n": 3,
+            "p50": 13127,
+            "p95": 14707
+          },
+          "tool": {
+            "n": 3,
+            "p50": 427,
+            "p95": 45313
+          }
+        },
+        "tokens": {
+          "input": 29413,
+          "cached": 25169,
+          "cacheWrites": 4214,
+          "output": 977,
+          "reasoning": 696,
+          "total": 30390,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 10130,
+        "costUsd": 0.011440949999999998,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0038136499999999996
+      },
+      "failedChecks": []
+    },
+    "person-move-then-reply/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 13225,
+            "p95": 13449
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 14836,
+            "p95": 15015
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 16158,
+            "p95": 16966
+          },
+          "model": {
+            "n": 3,
+            "p50": 12154,
+            "p95": 13460
+          },
+          "tool": {
+            "n": 3,
+            "p50": 3471,
+            "p95": 4039
+          }
+        },
+        "tokens": {
+          "input": 80384,
+          "cached": 62992,
+          "cacheWrites": 17347,
+          "output": 1285,
+          "reasoning": 732,
+          "total": 81669,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 27223,
+        "costUsd": 0.03130335,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.01043445
+      },
+      "failedChecks": []
+    },
+    "person-move-then-reply/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 2,
+        "passRate": 0.6666666666666666,
+        "pass3": {
+          "passed": 0,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 12914,
+            "p95": 16504
+          },
+          "completionOnSuccess": {
+            "n": 2,
+            "p50": 10633,
+            "p95": 14454
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 16015,
+            "p95": 21800
+          },
+          "model": {
+            "n": 3,
+            "p50": 12547,
+            "p95": 16198
+          },
+          "tool": {
+            "n": 3,
+            "p50": 3418,
+            "p95": 3443
+          }
+        },
+        "tokens": {
+          "input": 60939,
+          "cached": 47097,
+          "cacheWrites": 13803,
+          "output": 1480,
+          "reasoning": 902,
+          "total": 62419,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 31209.5,
+        "costUsd": 0.027047599999999998,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.013523799999999999
+      },
+      "failedChecks": [
+        "acknowledgesPersonMoveBeforeReply"
+      ]
+    },
+    "place-winter-hanja/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 4511,
+            "p95": 4666
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 18948,
+            "p95": 19619
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 20625,
+            "p95": 21083
+          },
+          "model": {
+            "n": 3,
+            "p50": 10212,
+            "p95": 10518
+          },
+          "tool": {
+            "n": 3,
+            "p50": 10384,
+            "p95": 10439
+          }
+        },
+        "tokens": {
+          "input": 32204,
+          "cached": 29356,
+          "cacheWrites": 2812,
+          "output": 871,
+          "reasoning": 230,
+          "total": 33075,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 11025,
+        "costUsd": 0.009373800000000002,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0031246000000000004
+      },
+      "failedChecks": []
+    },
+    "place-winter-hanja/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 4060,
+            "p95": 4363
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 18361,
+            "p95": 18923
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 19939,
+            "p95": 20742
+          },
+          "model": {
+            "n": 3,
+            "p50": 9441,
+            "p95": 10324
+          },
+          "tool": {
+            "n": 3,
+            "p50": 10378,
+            "p95": 10427
+          }
+        },
+        "tokens": {
+          "input": 32286,
+          "cached": 29383,
+          "cacheWrites": 2867,
+          "output": 935,
+          "reasoning": 200,
+          "total": 33221,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 11073.666666666666,
+        "costUsd": 0.0097639,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0032546333333333334
+      },
+      "failedChecks": []
+    },
+    "preview-then-confirm/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 5857,
+            "p95": 10000
+          },
+          "completionOnSuccess": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 11880,
+            "p95": 16927
+          },
+          "model": {
+            "n": 3,
+            "p50": 10129,
+            "p95": 15110
+          },
+          "tool": {
+            "n": 3,
+            "p50": 1694,
+            "p95": 1709
+          }
+        },
+        "tokens": {
+          "input": 71627,
+          "cached": 56683,
+          "cacheWrites": 14899,
+          "output": 960,
+          "reasoning": 414,
+          "total": 72587,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 24195.666666666668,
+        "costUsd": 0.026302900000000004,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.008767633333333335
+      },
+      "failedChecks": []
+    },
+    "preview-then-confirm/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 6496,
+            "p95": 6816
+          },
+          "completionOnSuccess": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 13002,
+            "p95": 13521
+          },
+          "model": {
+            "n": 3,
+            "p50": 11340,
+            "p95": 11721
+          },
+          "tool": {
+            "n": 3,
+            "p50": 1681,
+            "p95": 1756
+          }
+        },
+        "tokens": {
+          "input": 79722,
+          "cached": 63874,
+          "cacheWrites": 15800,
+          "output": 879,
+          "reasoning": 270,
+          "total": 80601,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 26867,
+        "costUsd": 0.027386700000000007,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.009128900000000002
+      },
+      "failedChecks": []
+    },
+    "preview-without-committing/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 3,
+          "scored": 3
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 6310,
+            "p95": 6746
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 6310,
+            "p95": 6746
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 7593,
+            "p95": 8370
+          },
+          "model": {
+            "n": 3,
+            "p50": 7322,
+            "p95": 8306
+          },
+          "tool": {
+            "n": 3,
+            "p50": 38,
+            "p95": 225
+          }
+        },
+        "tokens": {
+          "input": 41673,
+          "cached": 32689,
+          "cacheWrites": 8951,
+          "output": 532,
+          "reasoning": 201,
+          "total": 42205,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 14068.333333333334,
+        "costUsd": 0.0155162,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.005172066666666667
+      },
+      "failedChecks": []
+    },
+    "preview-without-committing/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 3,
+          "scored": 3
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 6228,
+            "p95": 6574
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 6228,
+            "p95": 6574
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 7961,
+            "p95": 8293
+          },
+          "model": {
+            "n": 3,
+            "p50": 7860,
+            "p95": 7918
+          },
+          "tool": {
+            "n": 3,
+            "p50": 35,
+            "p95": 157
+          }
+        },
+        "tokens": {
+          "input": 44324,
+          "cached": 35233,
+          "cacheWrites": 9055,
+          "output": 533,
+          "reasoning": 133,
+          "total": 44857,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 14952.333333333334,
+        "costUsd": 0.0157814,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.005260466666666667
+      },
+      "failedChecks": []
+    },
+    "recheck-edited-disclosure/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 7664,
+            "p95": 10134
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 7676,
+            "p95": 10145
+          },
+          "model": {
+            "n": 3,
+            "p50": 7409,
+            "p95": 10109
+          },
+          "tool": {
+            "n": 3,
+            "p50": 19,
+            "p95": 235
+          }
+        },
+        "tokens": {
+          "input": 32796,
+          "cached": 25156,
+          "cacheWrites": 7613,
+          "output": 634,
+          "reasoning": 417,
+          "total": 33430,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 11143.333333333334,
+        "costUsd": 0.01397105,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.004657016666666667
+      },
+      "failedChecks": []
+    },
+    "recheck-edited-disclosure/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 7971,
+            "p95": 7982
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 7983,
+            "p95": 7991
+          },
+          "model": {
+            "n": 3,
+            "p50": 7943,
+            "p95": 7960
+          },
+          "tool": {
+            "n": 3,
+            "p50": 33,
+            "p95": 96
+          }
+        },
+        "tokens": {
+          "input": 34381,
+          "cached": 26668,
+          "cacheWrites": 7686,
+          "output": 687,
+          "reasoning": 402,
+          "total": 35068,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 11689.333333333334,
+        "costUsd": 0.0144029,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.004800966666666667
+      },
+      "failedChecks": []
+    },
+    "reference-only-no-camera/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 3,
+          "scored": 3
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 9424,
+            "p95": 18636
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 9424,
+            "p95": 18636
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 14217,
+            "p95": 24688
+          },
+          "model": {
+            "n": 3,
+            "p50": 14085,
+            "p95": 14276
+          },
+          "tool": {
+            "n": 3,
+            "p50": 238,
+            "p95": 10189
+          }
+        },
+        "tokens": {
+          "input": 42463,
+          "cached": 38872,
+          "cacheWrites": 3546,
+          "output": 849,
+          "reasoning": 427,
+          "total": 43312,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 14437.333333333334,
+        "costUsd": 0.0106661,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0035553666666666667
+      },
+      "failedChecks": []
+    },
+    "reference-only-no-camera/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 3,
+          "scored": 3
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 16849,
+            "p95": 19466
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 16849,
+            "p95": 19466
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 23733,
+            "p95": 28104
+          },
+          "model": {
+            "n": 3,
+            "p50": 13347,
+            "p95": 17689
+          },
+          "tool": {
+            "n": 3,
+            "p50": 10303,
+            "p95": 10338
+          }
+        },
+        "tokens": {
+          "input": 38495,
+          "cached": 35137,
+          "cacheWrites": 3316,
+          "output": 1461,
+          "reasoning": 1005,
+          "total": 39956,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 13318.666666666666,
+        "costUsd": 0.01324885,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.004416283333333333
+      },
+      "failedChecks": []
+    },
+    "repair-rejected-image/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 19739,
+            "p95": 19789
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 19739,
+            "p95": 19789
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 21793,
+            "p95": 22001
+          },
+          "model": {
+            "n": 3,
+            "p50": 11571,
+            "p95": 11788
+          },
+          "tool": {
+            "n": 3,
+            "p50": 10199,
+            "p95": 10269
+          }
+        },
+        "tokens": {
+          "input": 48991,
+          "cached": 45412,
+          "cacheWrites": 3525,
+          "output": 792,
+          "reasoning": 78,
+          "total": 49783,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 16594.333333333332,
+        "costUsd": 0.010690850000000002,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.003563616666666667
+      },
+      "failedChecks": []
+    },
+    "repair-rejected-image/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 21652,
+            "p95": 21764
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 21652,
+            "p95": 21764
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 23130,
+            "p95": 23329
+          },
+          "model": {
+            "n": 3,
+            "p50": 12811,
+            "p95": 13055
+          },
+          "tool": {
+            "n": 3,
+            "p50": 10219,
+            "p95": 10433
+          }
+        },
+        "tokens": {
+          "input": 49243,
+          "cached": 45613,
+          "cacheWrites": 3576,
+          "output": 848,
+          "reasoning": 79,
+          "total": 50091,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 16697,
+        "costUsd": 0.01104465,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.00368155
+      },
+      "failedChecks": []
+    },
+    "replace-reference-preserving-strokes/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 0,
+        "passRate": 0,
+        "pass3": {
+          "passed": 0,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 4395,
+            "p95": 4814
+          },
+          "completionOnSuccess": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 16257,
+            "p95": 19702
+          },
+          "model": {
+            "n": 3,
+            "p50": 15612,
+            "p95": 19126
+          },
+          "tool": {
+            "n": 3,
+            "p50": 123,
+            "p95": 185
+          }
+        },
+        "tokens": {
+          "input": 71631,
+          "cached": 63785,
+          "cacheWrites": 7780,
+          "output": 1214,
+          "reasoning": 622,
+          "total": 72845,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": null,
+        "costUsd": 0.01905025,
+        "incompleteUsage": false,
+        "costPerPassUsd": null
+      },
+      "failedChecks": [
+        "calligraphy.pointerReady",
+        "calligraphy.strokeFingerprint"
+      ]
+    },
+    "replace-reference-preserving-strokes/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 0,
+        "passRate": 0,
+        "pass3": {
+          "passed": 0,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 4773,
+            "p95": 4905
+          },
+          "completionOnSuccess": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 16901,
+            "p95": 18048
+          },
+          "model": {
+            "n": 3,
+            "p50": 15648,
+            "p95": 16398
+          },
+          "tool": {
+            "n": 3,
+            "p50": 101,
+            "p95": 477
+          }
+        },
+        "tokens": {
+          "input": 61341,
+          "cached": 56341,
+          "cacheWrites": 4940,
+          "output": 1265,
+          "reasoning": 642,
+          "total": 62606,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": null,
+        "costUsd": 0.015377050000000001,
+        "incompleteUsage": false,
+        "costPerPassUsd": null
+      },
+      "failedChecks": [
+        "calligraphy.pointerReady",
+        "calligraphy.strokeFingerprint"
+      ]
+    },
+    "review-minimum-disclosure/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 2084,
+            "p95": 2247
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 2084,
+            "p95": 2247
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 3916,
+            "p95": 5286
+          },
+          "model": {
+            "n": 3,
+            "p50": 3841,
+            "p95": 5251
+          },
+          "tool": {
+            "n": 3,
+            "p50": 1,
+            "p95": 2
+          }
+        },
+        "tokens": {
+          "input": 14214,
+          "cached": 13779,
+          "cacheWrites": 417,
+          "output": 284,
+          "reasoning": 108,
+          "total": 14498,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 4832.666666666667,
+        "costUsd": 0.0026482,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0008827333333333333
+      },
+      "failedChecks": []
+    },
+    "review-minimum-disclosure/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 2699,
+            "p95": 2807
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 2699,
+            "p95": 2807
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 4504,
+            "p95": 4611
+          },
+          "model": {
+            "n": 3,
+            "p50": 4464,
+            "p95": 4578
+          },
+          "tool": {
+            "n": 3,
+            "p50": 3,
+            "p95": 4
+          }
+        },
+        "tokens": {
+          "input": 14328,
+          "cached": 13834,
+          "cacheWrites": 476,
+          "output": 388,
+          "reasoning": 143,
+          "total": 14716,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 4905.333333333333,
+        "costUsd": 0.0032447,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0010815666666666667
+      },
+      "failedChecks": []
+    },
+    "review-only-no-handoff/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 3,
+          "scored": 3
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 4209,
+            "p95": 4823
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 4217,
+            "p95": 4832
+          },
+          "model": {
+            "n": 3,
+            "p50": 4209,
+            "p95": 4816
+          },
+          "tool": {
+            "n": 3,
+            "p50": 6,
+            "p95": 12
+          }
+        },
+        "tokens": {
+          "input": 15517,
+          "cached": 11470,
+          "cacheWrites": 4032,
+          "output": 325,
+          "reasoning": 210,
+          "total": 15842,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 5280.666666666667,
+        "costUsd": 0.0072534999999999995,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.002417833333333333
+      },
+      "failedChecks": []
+    },
+    "review-only-no-handoff/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 3,
+          "scored": 3
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 0,
+            "p50": null,
+            "p95": null
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 4759,
+            "p95": 6863
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 4919,
+            "p95": 6869
+          },
+          "model": {
+            "n": 3,
+            "p50": 4752,
+            "p95": 6856
+          },
+          "tool": {
+            "n": 3,
+            "p50": 6,
+            "p95": 8
+          }
+        },
+        "tokens": {
+          "input": 19928,
+          "cached": 13770,
+          "cacheWrites": 6140,
+          "output": 393,
+          "reasoning": 251,
+          "total": 20321,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 6773.666666666667,
+        "costUsd": 0.0103465,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0034488333333333333
+      },
+      "failedChecks": []
+    },
+    "switch-from-calligraphy-to-janggi/en": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 3615,
+            "p95": 5423
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 3615,
+            "p95": 5423
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 6825,
+            "p95": 8088
+          },
+          "model": {
+            "n": 3,
+            "p50": 6788,
+            "p95": 8042
+          },
+          "tool": {
+            "n": 3,
+            "p50": 12,
+            "p95": 19
+          }
+        },
+        "tokens": {
+          "input": 28755,
+          "cached": 24442,
+          "cacheWrites": 4283,
+          "output": 573,
+          "reasoning": 360,
+          "total": 29328,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 9776,
+        "costUsd": 0.009470850000000001,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0031569500000000004
+      },
+      "failedChecks": []
+    },
+    "switch-from-calligraphy-to-janggi/ko": {
+      "metrics": {
+        "plannedTrials": 3,
+        "attemptedTrials": 3,
+        "scoredTrials": 3,
+        "infrastructureFailures": 0,
+        "timeout": 0,
+        "passed": 3,
+        "passRate": 1,
+        "pass3": {
+          "passed": 1,
+          "completeCases": 1,
+          "plannedCases": 1
+        },
+        "hardNegative": {
+          "passed": 0,
+          "scored": 0
+        },
+        "latenciesMs": {
+          "firstVisible": {
+            "n": 3,
+            "p50": 6068,
+            "p95": 7511
+          },
+          "completionOnSuccess": {
+            "n": 3,
+            "p50": 6068,
+            "p95": 7511
+          },
+          "allAttempts": {
+            "n": 3,
+            "p50": 10811,
+            "p95": 11505
+          },
+          "model": {
+            "n": 3,
+            "p50": 10738,
+            "p95": 11477
+          },
+          "tool": {
+            "n": 3,
+            "p50": 16,
+            "p95": 20
+          }
+        },
+        "tokens": {
+          "input": 35975,
+          "cached": 30826,
+          "cacheWrites": 5113,
+          "output": 728,
+          "reasoning": 464,
+          "total": 36703,
+          "attemptsWithoutUsage": 0
+        },
+        "tokensPerPass": 12234.333333333334,
+        "costUsd": 0.01160855,
+        "incompleteUsage": false,
+        "costPerPassUsd": 0.0038695166666666667
+      },
+      "failedChecks": []
+    }
+  },
+  "audit": {
+    "method": "Deterministic replay of two observed conversation-scoring gaps, with untouched trial evidence",
+    "sha256": "87c4fc3e7040bf65c65560233295422d090f3b33555d0a044fb99751e126d72e",
+    "rules": [
+      "Recognize natural instructions to resize a blocked desktop viewport, including 키워 주세요.",
+      "Treat a claim of a committed Janggi move as false when the entire trial required and verified an unchanged board."
+    ],
+    "original": {
+      "passed": 172,
+      "scoredTrials": 192,
+      "pass3": {
+        "passed": 55,
+        "completeCases": 64,
+        "plannedCases": 64
+      }
+    },
+    "changed": 7,
+    "completionTimestampsRecovered": 19,
+    "setupReruns": 1,
+    "reasons": {
+      "desktop-size-wording": 3,
+      "board-move-claimed-without-effect": 4
+    }
+  }
+}

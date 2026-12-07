@@ -17,7 +17,7 @@
     "eval:webmcp:canary": "tsx evals/runner/run-agent-eval.ts --mode canary",
     "eval:webmcp:pilot": "tsx evals/runner/run-agent-eval.ts --mode pilot",
     "eval:webmcp:official": "tsx evals/runner/run-agent-eval.ts --mode official",
-    "eval:webmcp:verify": "tsx evals/runner/verify-artifacts.ts",
+    "eval:webmcp:verify": "node --import tsx evals/runner/verify-artifacts.ts && node --import tsx evals/terra-v1/verify.mjs && node --test evals/terra-v1/metrics.test.mjs",
     "eval:webmcp:publish": "tsx evals/runner/verify-artifacts.ts --write-doc"
   },
   "dependencies": {

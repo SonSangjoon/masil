@@ -3,6 +3,12 @@
 > **Status: frozen through `iteration-025`. Within this retained range, `iteration-008` is the
 > best accepted WebMCP candidate.**
 
+The [GPT-6.1 Terra evaluation suite](../evals/terra-v1/) covers calligraphy, Janggi, support, and
+activity transitions in Korean and English. The [Terra baseline report](../evals/terra-v1/results/BASELINE.md)
+records 192 trials, pass³, latency, token usage, and estimated cost. Its
+[trajectory](../evals/terra-v1/results/trajectory.svg) starts with that measured baseline.
+The results below record the earlier frozen Luna evaluation.
+
 MASIL evaluates whether WebMCP helps an Agent complete the creative activity the elder actually
 wanted. A discovered tool, successful handler return, or visible animation is not sufficient on its
 own.

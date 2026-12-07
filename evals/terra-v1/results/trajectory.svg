@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="480" viewBox="0 0 900 480" role="img" aria-labelledby="title desc">
+  <title id="title">MASIL WebMCP optimization trajectory</title>
+  <desc id="desc">1 measured points. Rejected iterations are gray. The line connects retained measurements.</desc>
+  <rect width="900" height="480" fill="#f4f1ea"/>
+  <g font-family="system-ui, sans-serif" fill="#201d1a">
+    <text x="32" y="46" font-size="25" font-weight="700">MASIL WebMCP · Hill-climbing track</text>
+    <text x="32" y="72" font-size="13">GPT-6.1 Terra high · 64 cases × 3 · Standard</text>
+    <g transform="translate(32,100)">
+      <rect width="410" height="165" rx="10" fill="#fffdf8" stroke="#d7d0c6"/>
+      <text x="20" y="29" font-size="14" font-weight="700">Trial success</text>
+      <path d="M38 117 H385" stroke="#c5bbb1" fill="none"/>
+      <polyline points="57,59.109375" fill="none" stroke="#97523d" stroke-width="2"/>
+      <circle cx="57" cy="59.109375" r="5" fill="#97523d">
+        <title>Baseline · baseline · 89.1%</title>
+      </circle>
+<text x="57" y="50.109375" text-anchor="middle" font-size="12" font-weight="700">89.1%</text>
+        <text x="57" y="141" text-anchor="middle" font-size="10">Baseline</text>
+      <text x="384" y="141" text-anchor="end" font-size="10">Candidate iterations →</text>
+    </g>
+<g transform="translate(458,100)">
+      <rect width="410" height="165" rx="10" fill="#fffdf8" stroke="#d7d0c6"/>
+      <text x="20" y="29" font-size="14" font-weight="700">Pass³</text>
+      <path d="M38 117 H385" stroke="#c5bbb1" fill="none"/>
+      <polyline points="57,62.15625" fill="none" stroke="#97523d" stroke-width="2"/>
+      <circle cx="57" cy="62.15625" r="5" fill="#97523d">
+        <title>Baseline · baseline · 84.4%</title>
+      </circle>
+<text x="57" y="53.15625" text-anchor="middle" font-size="12" font-weight="700">84.4%</text>
+        <text x="57" y="141" text-anchor="middle" font-size="10">Baseline</text>
+      <text x="384" y="141" text-anchor="end" font-size="10">Candidate iterations →</text>
+    </g>
+<g transform="translate(32,283)">
+      <rect width="410" height="165" rx="10" fill="#fffdf8" stroke="#d7d0c6"/>
+      <text x="20" y="29" font-size="14" font-weight="700">Completion p95</text>
+      <path d="M38 117 H385" stroke="#c5bbb1" fill="none"/>
+      <polyline points="57,58.96428571428572" fill="none" stroke="#97523d" stroke-width="2"/>
+      <circle cx="57" cy="58.96428571428572" r="5" fill="#97523d">
+        <title>Baseline · baseline · 20.00 s</title>
+      </circle>
+<text x="57" y="49.96428571428572" text-anchor="middle" font-size="12" font-weight="700">20.00 s</text>
+        <text x="57" y="141" text-anchor="middle" font-size="10">Baseline</text>
+      <text x="384" y="141" text-anchor="end" font-size="10">Candidate iterations →</text>
+    </g>
+<g transform="translate(458,283)">
+      <rect width="410" height="165" rx="10" fill="#fffdf8" stroke="#d7d0c6"/>
+      <text x="20" y="29" font-size="14" font-weight="700">Est. USD / success</text>
+      <path d="M38 117 H385" stroke="#c5bbb1" fill="none"/>
+      <polyline points="57,58.96428571428572" fill="none" stroke="#97523d" stroke-width="2"/>
+      <circle cx="57" cy="58.96428571428572" r="5" fill="#97523d">
+        <title>Baseline · baseline · $0.0046</title>
+      </circle>
+<text x="57" y="49.96428571428572" text-anchor="middle" font-size="12" font-weight="700">$0.0046</text>
+        <text x="57" y="141" text-anchor="middle" font-size="10">Baseline</text>
+      <text x="384" y="141" text-anchor="end" font-size="10">Candidate iterations →</text>
+    </g>
+  </g>
+</svg>
