@@ -171,6 +171,12 @@ fn composite_brush(base: vec3f, point: vec2f, brush: BrushState) -> vec3f {
   let bristle_base = tip + axis * bristle_length;
   let ferrule_end = bristle_base + axis * ferrule_length;
   let handle_end = ferrule_end + axis * handle_length;
+  // All silhouettes, feathering, and the offset shadow fit within this margin.
+  let margin = vec2f(20.0);
+  if (any(display_point < min(tip, handle_end) - margin) ||
+    any(display_point > max(tip, handle_end) + margin)) {
+    return base;
+  }
   // The lifted brush stays materially present. Pose and distance communicate
   // pen-up; extreme transparency made the object look like a ghost cursor.
   let opacity = mix(1.0, 0.58, fade_lift);
@@ -512,14 +518,15 @@ fn reference_alpha(uv: vec2f) -> f32 {
   }
   let content_min = uniforms.reference_min + (bounds_size - content_size) * 0.5;
   let reference_uv = (uv - content_min) / max(content_size, vec2f(1e-5));
-  let inside = all(reference_uv >= vec2f(0.0)) && all(reference_uv <= vec2f(1.0));
-  let sampled = textureSampleLevel(
+  if (any(reference_uv < vec2f(0.0)) || any(reference_uv > vec2f(1.0))) {
+    return 0.0;
+  }
+  return textureSampleLevel(
     referenceTexture,
     frameSampler,
-    clamp(reference_uv, vec2f(0.0), vec2f(1.0)),
+    reference_uv,
     0.0
   ).a;
-  return sampled * select(0.0, 1.0, inside);
 }
 
 @fragment
@@ -554,14 +561,15 @@ fn fs_main(@builtin(position) position: vec4f) -> @location(0) vec4f {
     base = softened * vec3f(1.025, 1.0, 0.975) + vec3f(paper_grain);
   }
 
-  let ink_grain = grain(position.xy * 0.67) * 0.014;
-  let ink_pool = smoothstep(0.30, 0.96, coverage);
-  let wet_ink = vec3f(0.025, 0.022, 0.020) +
-    vec3f(ink_grain, ink_grain * 0.68, ink_grain * 0.52) -
-    vec3f(ink_pool * 0.006);
-  let ink_opacity = smoothstep(0.012, 0.52, coverage);
-  let ink = mix(base, wet_ink, ink_opacity);
-  var color = ink;
+  var color = base;
+  if (coverage > 0.012) {
+    let ink_grain = grain(position.xy * 0.67) * 0.014;
+    let ink_pool = smoothstep(0.30, 0.96, coverage);
+    let wet_ink = vec3f(0.025, 0.022, 0.020) +
+      vec3f(ink_grain, ink_grain * 0.68, ink_grain * 0.52) -
+      vec3f(ink_pool * 0.006);
+    color = mix(base, wet_ink, smoothstep(0.012, 0.52, coverage));
+  }
 
   if (uniforms.show_cursor > 0.5) {
     for (var i = 0u; i < BRUSH_COUNT; i = i + 1u) {

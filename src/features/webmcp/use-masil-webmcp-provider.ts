@@ -11,10 +11,15 @@ import type {
 const MAX_HOST_DISCOVERY_ATTEMPTS = 24;
 const HOST_DISCOVERY_INTERVAL_MS = 250;
 
-export function useMasilWebMcpProvider(execute: MasilToolExecutor) {
+export function useMasilWebMcpProvider(
+  execute: MasilToolExecutor,
+  enabled: boolean,
+) {
   const [status, setStatus] = useState<WebMcpProviderStatus>("checking");
 
   useEffect(() => {
+    if (!enabled) return;
+
     let active = true;
     let retryTimer = 0;
     let unregister: (() => Promise<void>) | null = null;
@@ -27,7 +32,7 @@ export function useMasilWebMcpProvider(execute: MasilToolExecutor) {
       const modelContext = document.modelContext;
       if (!modelContext?.registerTool) {
         // Offer setup help promptly, but keep discovering late-injected hosts.
-        if (attempt === 2) setStatus("demo");
+        if (attempt === 0) setStatus("demo");
         if (attempt < MAX_HOST_DISCOVERY_ATTEMPTS) {
           retryTimer = window.setTimeout(
             () => void start(attempt + 1),
@@ -60,7 +65,7 @@ export function useMasilWebMcpProvider(execute: MasilToolExecutor) {
       window.clearTimeout(retryTimer);
       void unregister?.();
     };
-  }, [execute]);
+  }, [enabled, execute]);
 
   return status;
 }

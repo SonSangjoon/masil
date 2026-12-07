@@ -499,6 +499,9 @@ export function createCameraRenderer({
     attempt(() => {
       if (resizeFrame) cancelAnimationFrame(resizeFrame);
     });
+    // Release the canvas before the pointer renderer binds it. Outstanding
+    // inference owns model buffers, and can drain without a display surface.
+    attempt(() => output?.dispose());
     attempt(() => observer?.disconnect());
     attempt(() => {
       if (typeof window !== "undefined")

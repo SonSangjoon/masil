@@ -21,7 +21,7 @@ import {
   type CharacterChoiceRequest,
   type DemoSession,
 } from "../session";
-import { ConnectionGuideLink } from "./connection-guide";
+import { ConnectionGuideLink } from "./experience-controls";
 
 const AirCalligraphyCanvas = dynamic(() =>
   import("@/features/calligraphy/components/air-calligraphy-canvas").then(
@@ -94,12 +94,14 @@ export function HomeScreen({
   language,
   caption,
   onOpenConnectionGuide,
+  onPrepareConnectionGuide,
   presence,
   status,
 }: {
   language: Language;
   caption: string;
   onOpenConnectionGuide: () => void;
+  onPrepareConnectionGuide: () => void;
   presence: Presence;
   status: WebMcpStatus;
 }) {
@@ -147,6 +149,7 @@ export function HomeScreen({
               <ConnectionGuideLink
                 language={language}
                 onClick={onOpenConnectionGuide}
+                onPreparePanel={onPrepareConnectionGuide}
                 testId="home-connection-guide"
               />
             </div>
@@ -163,6 +166,7 @@ export function ActivityWorld({
   calligraphyCanvasRef,
   cameraRequest,
   characterRequest,
+  drawWithoutCamera,
   language,
   session,
   onCalligraphyWritingStateChange,
@@ -179,6 +183,7 @@ export function ActivityWorld({
   calligraphyCanvasRef: RefObject<AirCalligraphyCanvasHandle | null>;
   cameraRequest: PendingCameraRequest | null;
   characterRequest: CharacterChoiceRequest | null;
+  drawWithoutCamera: boolean;
   language: Language;
   session: DemoSession;
   onCalligraphyWritingStateChange: (active: boolean) => void;
@@ -231,6 +236,7 @@ export function ActivityWorld({
       ref={calligraphyCanvasRef}
       paused={paused}
       cameraRequest={cameraRequest}
+      drawWithoutCamera={drawWithoutCamera}
       character={session.calligraphy.character}
       language={language}
       onWritingStateChange={onCalligraphyWritingStateChange}

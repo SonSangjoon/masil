@@ -70,6 +70,7 @@ export function useCalligraphy({
     useState<CharacterChoiceRequest | null>(null);
   const [cameraRequest, setCameraRequest] =
     useState<PendingCameraRequest | null>(null);
+  const [drawWithoutCamera, setDrawWithoutCamera] = useState(false);
   const calligraphyInputModeRef = useRef<MasilCalligraphyInputMode>("idle");
   const calligraphyCanvasRef = useRef<AirCalligraphyCanvasHandle | null>(null);
   const cameraRequestRef = useRef<PendingCameraRequest | null>(null);
@@ -89,6 +90,7 @@ export function useCalligraphy({
     cameraRequestRef.current?.abort();
     cameraRequestRef.current = null;
     setCameraRequest(null);
+    setDrawWithoutCamera(mode === "fallback");
     calligraphyInputModeRef.current = mode;
   }, []);
 
@@ -236,7 +238,7 @@ export function useCalligraphy({
   );
 
   const handleCameraStateChange = useCallback(
-    (state: "requesting" | "hand" | "fallback", reason?: string) => {
+    (state: "requesting" | "hand" | "fallback") => {
       calligraphyInputModeRef.current = state;
       if (state === "requesting") return;
       if (state === "hand") {
@@ -249,13 +251,9 @@ export function useCalligraphy({
       } else {
         updateSession(() => ({
           caption:
-            reason === "person-stopped-camera"
-              ? languageRef.current === "ko"
-                ? "카메라를 껐어요. 화면을 누른 채 이어서 써보세요."
-                : "Camera off. Press and draw directly on the screen to continue."
-              : languageRef.current === "ko"
-                ? "손을 인식하지 못했어요. 화면을 누른 채 써보세요."
-                : "We couldn't find your hand. Press and draw directly on the screen.",
+            languageRef.current === "ko"
+              ? "손을 인식하지 못했어요. 화면을 누른 채 써보세요."
+              : "We couldn't find your hand. Press and draw directly on the screen.",
         }));
       }
     },
@@ -380,6 +378,7 @@ export function useCalligraphy({
             const nextCameraRequest = createPendingCameraRequest();
             cameraRequestRef.current = nextCameraRequest;
             calligraphyInputModeRef.current = "requesting";
+            setDrawWithoutCamera(false);
             setCameraRequest(nextCameraRequest);
           }
           const next = updateSession((state) => ({
@@ -416,7 +415,6 @@ export function useCalligraphy({
           ) {
             throw new Error("CALLIGRAPHY_CAMERA_NOT_ACTIVE");
           }
-          calligraphyCanvasRef.current?.stopCamera();
           resetCamera("fallback");
           const next = updateSession((state) => ({
             revision: state.revision + 1,
@@ -477,6 +475,7 @@ export function useCalligraphy({
     calligraphyInputModeRef,
     characterRequest,
     cameraRequest,
+    drawWithoutCamera,
     calligraphyCanvasRef,
     resetCalligraphy,
   };

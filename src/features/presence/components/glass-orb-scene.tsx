@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { useDesktopSuspended } from "@/features/experience/components/desktop-boundary";
+import {
+  useDesktopStarted,
+  useDesktopSuspended,
+} from "@/features/experience/components/desktop-boundary";
 import { HERO_ENVIRONMENT_URL } from "../runtime/hero-glass-asset-urls";
+import { createRenderer } from "../runtime/renderer";
 import { WORLD_TRANSITION_SWAP_PROGRESS } from "@/features/transitions/components/masil-world-transition";
 
 type GlassRenderer = {
@@ -145,6 +149,7 @@ export function GlassOrbScene({
   transitionTargetMode?: Exclude<OrbLayoutMode, "hero">;
   transitionProgress?: number;
 }) {
+  const started = useDesktopStarted();
   const suspended = useDesktopSuspended();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reactionRef = useRef<HTMLDivElement>(null);
@@ -182,11 +187,11 @@ export function GlassOrbScene({
     return () => preference.removeEventListener("change", updateMotion);
   }, [motionPaused]);
 
-  // The WebGPU renderer belongs to the Orb, not to a screen mode. Keeping this
-  // effect mount-only preserves one canvas and one animation clock everywhere.
+  // Start once the desktop is eligible. Keep the renderer and its clock on
+  // the same canvas through activity changes and temporary viewport restrictions.
   useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
+    if (!started) return;
+    let cancelled = false;
     let renderer: GlassRenderer | null = null;
 
     const start = async () => {
@@ -198,14 +203,12 @@ export function GlassOrbScene({
         const canvas = canvasRef.current;
         if (!canvas) return;
 
-        // Fetch once alongside the JS chunk. Hand the response directly to
-        // the renderer, including when the browser cache is disabled.
-        const [{ createRenderer }, environment] = await Promise.all([
-          import("@/features/presence/runtime/renderer"),
-          fetch(HERO_ENVIRONMENT_URL, { signal, priority: "high" }),
-        ]);
-        if (signal.aborted) return;
-
+        // Match the image preload in the document. The GPU can initialize
+        // and compile shaders while the browser finishes decoding the atlas.
+        const image = new Image();
+        image.src = HERO_ENVIRONMENT_URL;
+        const environment = image.decode().then(() => image);
+        void environment.catch(() => {});
         renderer = createRenderer({
           canvas,
           environment,
@@ -231,24 +234,24 @@ export function GlassOrbScene({
         renderer.setTransition(transitionRef.current);
         await renderer.ready;
 
-        if (!signal.aborted) setStatus("ready");
+        if (!cancelled) setStatus("ready");
       } catch (error) {
-        if (signal.aborted) return;
+        if (cancelled) return;
         console.warn("MASIL orb scene could not start", error);
         setStatus("error");
       }
     };
 
     queueMicrotask(() => {
-      if (!signal.aborted) void start();
+      if (!cancelled) void start();
     });
 
     return () => {
-      controller.abort();
+      cancelled = true;
       rendererRef.current = null;
       renderer?.dispose();
     };
-  }, []);
+  }, [started]);
 
   useEffect(() => {
     connectedRef.current = connected;
@@ -427,7 +430,7 @@ export function GlassOrbScene({
         <div className="masil-orb-life absolute inset-0">
           <canvas
             ref={canvasRef}
-            className={`masil-orb-canvas block h-full w-full touch-none transition-[filter,opacity,transform] duration-[1200ms,160ms,1200ms] ease-[cubic-bezier(.16,1,.3,1)] ${visualFilter} ${
+            className={`masil-orb-canvas block h-full w-full touch-none transition-[filter,opacity,transform] duration-[1200ms,80ms,1200ms] ease-[cubic-bezier(.16,1,.3,1)] ${visualFilter} ${
               status === "ready" ? "opacity-100" : "opacity-0"
             } ${calligraphyWriting ? "scale-[1.12]" : presence === "receiving" || presence === "listening" ? "scale-[1.025]" : "scale-100"}`}
             aria-label={connected ? copy.connectedLabel : copy.waitingLabel}

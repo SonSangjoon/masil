@@ -2,6 +2,7 @@ import type { Draw, Effect, Geometry, Gpu, Surface, Target } from "vgpu";
 import { draw, effect, frame, geometry, sampler, target } from "vgpu";
 import { icosphere, perspectiveCamera } from "vgpu/scene";
 
+import { createMultisampledCanvasTarget } from "@/lib/webgpu-canvas-target";
 import type { HeroGlassAssets } from "./hero-glass-assets-core";
 import heroFractalBackgroundDrawWgsl from "./hero-fractal-background-draw.wgsl";
 import heroFractalPresentWgsl from "./hero-fractal-present.wgsl";
@@ -45,7 +46,7 @@ export type HeroBehaviorWeights = readonly [
 type SceneOutput = Surface | Target;
 
 export interface HeroFractalScene {
-  readonly present: Effect;
+  readonly present: Effect | undefined;
   readonly background: Draw | undefined;
   readonly orb: Draw;
   readonly orbGeometry: Geometry;
@@ -108,16 +109,19 @@ export async function createHeroFractalScene(
   output: SceneOutput,
   transparent: boolean,
   label = "homepage-light",
+  directOutput?: Surface,
 ): Promise<HeroFractalScene> {
   const orbGeometry = geometry(
     gpu,
     icosphere({ radius: 1, subdivisions: 5, shading: "smooth" }),
   );
   const scene = {
-    present: effect(gpu, heroFractalPresentWgsl, {
-      blend: "premultiplied",
-      label: `${label}-fractal-present`,
-    }),
+    present: directOutput
+      ? undefined
+      : effect(gpu, heroFractalPresentWgsl, {
+          blend: "premultiplied",
+          label: `${label}-fractal-present`,
+        }),
     background: transparent
       ? undefined
       : draw(gpu, {
@@ -141,20 +145,22 @@ export async function createHeroFractalScene(
       addressModeV: "clamp-to-edge",
       addressModeW: "clamp-to-edge",
     }),
-    interior: target(gpu, {
-      size: output.size,
-      format: output.format,
-      depth: true,
-      msaa: 4,
-      label: `${label}-fractal-glass-interior`,
-    }),
+    interior: directOutput
+      ? createMultisampledCanvasTarget(gpu, directOutput, `${label}-fractal-glass-interior`)
+      : target(gpu, {
+          size: output.size,
+          format: output.format,
+          depth: true,
+          msaa: 4,
+          label: `${label}-fractal-glass-interior`,
+        }),
   } satisfies HeroFractalScene;
 
   try {
     await Promise.all([
       scene.background?.compile(scene.interior),
       scene.orb.compile(scene.interior),
-      scene.present.compile({ colors: [output.format] }),
+      scene.present?.compile({ colors: [output.format] }),
     ]);
     return scene;
   } catch (error) {
@@ -275,7 +281,7 @@ export function setHeroFractalSceneSettings(
     environmentTexture: assets.environmentView,
     environmentSampler: scene.environmentSampler,
   });
-  scene.present.set({ sceneTexture: scene.interior });
+  scene.present?.set({ sceneTexture: scene.interior });
   return {
     viewProjection: view.viewProjectionMatrix as Float32Array,
     environmentRotation,
@@ -294,6 +300,7 @@ export function renderHeroFractalScene(
   const clear: [number, number, number, number] = scene.background
     ? HERO_LIGHT_CLEAR
     : [0, 0, 0, 0];
+  const present = scene.present;
   frame(gpu, (currentFrame) => {
     currentFrame.pass(
       {
@@ -305,13 +312,14 @@ export function renderHeroFractalScene(
         pass.draw(scene.orb);
       },
     );
+    if (!present) return;
     currentFrame.pass(
       {
         target: output,
         clear,
       },
       (pass) => {
-        pass.draw(scene.present);
+        pass.draw(present);
         for (const debugDraw of finalDebugDraws) pass.draw(debugDraw);
       },
     );

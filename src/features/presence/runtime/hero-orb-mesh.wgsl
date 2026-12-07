@@ -235,16 +235,18 @@ fn deformOrb(
 
   let transitionLift = smoothstep(0.0, 0.7, transition) *
     (1.0 - smoothstep(0.72, 1.0, transition) * 0.34);
-  let spillDirection = normalize(vec3f(0.22, -0.78, 0.5));
-  let spill = pow(max(dot(direction, spillDirection), 0.0), 2.35) *
-    transitionLift * 0.22;
-  let fold = sin(
-    dot(direction, vec3f(0.54, 0.22, 0.81)) * 4.5 + lifeTime * 1.25
-  ) * transitionLift * 0.045;
-
-  let lifeScale = 1.0 + breathing + heartbeat +
+  var lifeScale = 1.0 + breathing + heartbeat +
     orbWave(direction, lifeTime, vitality) + primaryLobe + secondaryLobe +
-    tertiaryLobe - movingValley + spill + fold;
+    tertiaryLobe - movingValley;
+  if (transitionLift > 0.0) {
+    let spillDirection = normalize(vec3f(0.22, -0.78, 0.5));
+    let spill = pow(max(dot(direction, spillDirection), 0.0), 2.35) *
+      transitionLift * 0.22;
+    let fold = sin(
+      dot(direction, vec3f(0.54, 0.22, 0.81)) * 4.5 + lifeTime * 1.25
+    ) * transitionLift * 0.045;
+    lifeScale += spill + fold;
+  }
   let swirlAxis = normalize(vec3f(
     0.31 + sin(lifeTime * 0.19) * 0.22,
     0.78,
@@ -259,12 +261,11 @@ fn deformOrb(
     cos(lifeTime * 0.21 + 1.1),
   ) * mix(0.017, 0.044, vitality);
   let body = position * softBody * lifeScale + surfaceDrift + centerDrift;
-  let calligraphyDrop = calligraphyDroplet(
-    position,
-    lifeTime,
-    vitality,
-  );
-  var livingForm = mix(body, calligraphyDrop, smoothstep(0.0, 1.0, form));
+  var livingForm = body;
+  if (form > 0.0) {
+    let calligraphyDrop = calligraphyDroplet(position, lifeTime, vitality);
+    livingForm = mix(body, calligraphyDrop, smoothstep(0.0, 1.0, form));
+  }
 
   let ready = params.behaviorWeightsA.x;
   let listening = params.behaviorWeightsA.y;
@@ -278,108 +279,133 @@ fn deformOrb(
   // Every presence has its own fluid field. These are spatial waves, not
   // global scale presets: the phase travels across the surface so the mass
   // appears to move through itself while keeping one continuous body.
-  let readyAxis = normalize(vec3f(0.34, 0.88, 0.33));
-  let readyPhase =
-    dot(direction, vec3f(0.72, -0.26, 0.64)) * 4.4 - lifeTime * 0.82;
-  let restingCurrent = (
-    cross(direction, readyAxis) * sin(readyPhase) * 0.022 +
-    direction * cos(readyPhase * 0.72 + lifeTime * 0.31) * 0.013
-  ) * ready;
+  // These weights are uniform across the draw. Skip inactive waves while
+  // retaining the same weighted blend during changes of presence.
+  var current = vec3f(0.0);
+  if (ready > 0.0) {
+    let readyAxis = normalize(vec3f(0.34, 0.88, 0.33));
+    let readyPhase =
+      dot(direction, vec3f(0.72, -0.26, 0.64)) * 4.4 - lifeTime * 0.82;
+    let restingCurrent = (
+      cross(direction, readyAxis) * sin(readyPhase) * 0.022 +
+      direction * cos(readyPhase * 0.72 + lifeTime * 0.31) * 0.013
+    ) * ready;
+    current += restingCurrent;
+  }
 
   // Listening gathers the surface toward one attentive side, then lets it
   // pour back. A tangential tide makes this feel like a liquid lean rather
   // than an oval being stretched.
-  let listeningAxis = normalize(vec3f(0.78, 0.54, 0.24));
-  let listeningCoordinate = dot(direction, listeningAxis);
-  let listeningPhase = listeningCoordinate * 5.8 - lifeTime * 1.58;
-  let listeningTangent =
-    listeningAxis - direction * listeningCoordinate;
-  let listeningCurrent = (
-    listeningTangent * sin(listeningPhase) * 0.052 +
-    direction * (
-      cos(listeningPhase) * 0.029 +
-      sin(listeningCoordinate * 2.6 + lifeTime * 0.67) * 0.014
-    )
-  ) * listening;
+  if (listening > 0.0) {
+    let listeningAxis = normalize(vec3f(0.78, 0.54, 0.24));
+    let listeningCoordinate = dot(direction, listeningAxis);
+    let listeningPhase = listeningCoordinate * 5.8 - lifeTime * 1.58;
+    let listeningTangent =
+      listeningAxis - direction * listeningCoordinate;
+    let listeningCurrent = (
+      listeningTangent * sin(listeningPhase) * 0.052 +
+      direction * (
+        cos(listeningPhase) * 0.029 +
+        sin(listeningCoordinate * 2.6 + lifeTime * 0.67) * 0.014
+      )
+    ) * listening;
+    current += listeningCurrent;
+  }
 
   // Receiving keeps the quick travelling ripple the user identified as the
   // clearest liquid signal, with a slower undertow moving beneath it.
-  let behaviorRipple = direction * (
-    sin(dot(direction, vec3f(0.58, 0.76, 0.29)) * 11.0 - lifeTime * 7.4) *
-    receiving * 0.034
-  );
-  let receivingUndertow = cross(
-    direction,
-    normalize(vec3f(-0.18, 0.63, 0.76)),
-  ) * sin(
-    dot(direction, vec3f(0.74, 0.12, -0.66)) * 4.7 + lifeTime * 1.84
-  ) * receiving * 0.032;
+  if (receiving > 0.0) {
+    let behaviorRipple = direction * (
+      sin(dot(direction, vec3f(0.58, 0.76, 0.29)) * 11.0 - lifeTime * 7.4) *
+      receiving * 0.034
+    );
+    let receivingUndertow = cross(
+      direction,
+      normalize(vec3f(-0.18, 0.63, 0.76)),
+    ) * sin(
+      dot(direction, vec3f(0.74, 0.12, -0.66)) * 4.7 + lifeTime * 1.84
+    ) * receiving * 0.032;
+    current += behaviorRipple + receivingUndertow;
+  }
 
   // Creating is a broad two-layer vortex: the outside rolls around one axis
   // while an offset pressure wave folds the volume through the other.
-  let makingAxis = normalize(vec3f(0.22, 0.86, 0.46));
-  let makingPhase =
-    dot(direction, vec3f(0.77, -0.31, 0.55)) * 5.2 + lifeTime * 2.2;
-  let makingCurrent = (
-    cross(direction, makingAxis) * sin(makingPhase) * 0.073 +
-    direction * sin(
-      dot(direction, vec3f(-0.43, 0.68, 0.59)) * 7.1 - lifeTime * 1.72
-    ) * 0.036
-  ) * creating;
+  if (creating > 0.0) {
+    let makingAxis = normalize(vec3f(0.22, 0.86, 0.46));
+    let makingPhase =
+      dot(direction, vec3f(0.77, -0.31, 0.55)) * 5.2 + lifeTime * 2.2;
+    let makingCurrent = (
+      cross(direction, makingAxis) * sin(makingPhase) * 0.073 +
+      direction * sin(
+        dot(direction, vec3f(-0.43, 0.68, 0.59)) * 7.1 - lifeTime * 1.72
+      ) * 0.036
+    ) * creating;
+    current += makingCurrent;
+  }
 
   // Speaking pushes pressure rings from one side to the other. The surface
   // slides between pulses, so it reads as a voice travelling through liquid.
-  let speakingAxis = normalize(vec3f(-0.42, 0.31, 0.85));
-  let speakingCoordinate = dot(direction, speakingAxis);
-  let speakingPhase = speakingCoordinate * 9.2 - lifeTime * 5.05;
-  let speakingTangent = speakingAxis - direction * speakingCoordinate;
-  let speakingCurrent = (
-    direction * (
-      sin(speakingPhase) * 0.038 +
-      sin(speakingCoordinate * 4.1 - lifeTime * 2.35 + 1.2) * 0.018
-    ) +
-    speakingTangent * cos(speakingPhase * 0.54) * 0.023
-  ) * speaking;
+  if (speaking > 0.0) {
+    let speakingAxis = normalize(vec3f(-0.42, 0.31, 0.85));
+    let speakingCoordinate = dot(direction, speakingAxis);
+    let speakingPhase = speakingCoordinate * 9.2 - lifeTime * 5.05;
+    let speakingTangent = speakingAxis - direction * speakingCoordinate;
+    let speakingCurrent = (
+      direction * (
+        sin(speakingPhase) * 0.038 +
+        sin(speakingCoordinate * 4.1 - lifeTime * 2.35 + 1.2) * 0.018
+      ) +
+      speakingTangent * cos(speakingPhase * 0.54) * 0.023
+    ) * speaking;
+    current += speakingCurrent;
+  }
 
   // Awaiting behaves like a slow pool under gravity: mass settles downward,
   // rolls along the skin, and gently returns instead of merely slowing down.
-  let settlingAxis = normalize(vec3f(-0.13, -0.96, 0.25));
-  let settlingCoordinate = dot(direction, settlingAxis);
-  let settlingPhase = settlingCoordinate * 4.0 - lifeTime * 0.76;
-  let settlingTangent = settlingAxis - direction * settlingCoordinate;
-  let settlingCurrent = (
-    settlingTangent * sin(settlingPhase) * 0.038 +
-    direction * cos(settlingPhase * 0.78 + lifeTime * 0.24) * 0.021
-  ) * awaiting;
+  if (awaiting > 0.0) {
+    let settlingAxis = normalize(vec3f(-0.13, -0.96, 0.25));
+    let settlingCoordinate = dot(direction, settlingAxis);
+    let settlingPhase = settlingCoordinate * 4.0 - lifeTime * 0.76;
+    let settlingTangent = settlingAxis - direction * settlingCoordinate;
+    let settlingCurrent = (
+      settlingTangent * sin(settlingPhase) * 0.038 +
+      direction * cos(settlingPhase * 0.78 + lifeTime * 0.24) * 0.021
+    ) * awaiting;
+    current += settlingCurrent;
+  }
 
   // A completed connection releases one calm rising current, distinct from
   // the alert receiving ripple and the energetic creating vortex.
-  let connectedAxis = normalize(vec3f(0.15, 0.93, -0.34));
-  let connectedPhase =
-    dot(direction, connectedAxis) * 6.2 - lifeTime * 1.18;
-  let connectedCurrent = (
-    direction * sin(connectedPhase) * 0.024 +
-    cross(direction, connectedAxis) * cos(connectedPhase * 0.68) * 0.019
-  ) * connected;
+  if (connected > 0.0) {
+    let connectedAxis = normalize(vec3f(0.15, 0.93, -0.34));
+    let connectedPhase =
+      dot(direction, connectedAxis) * 6.2 - lifeTime * 1.18;
+    let connectedCurrent = (
+      direction * sin(connectedPhase) * 0.024 +
+      cross(direction, connectedAxis) * cos(connectedPhase * 0.68) * 0.019
+    ) * connected;
+    current += connectedCurrent;
+  }
 
   // Calligraphy sends one broad diagonal stroke through the whole body. The
   // leading edge pushes the mass aside, then a slower ink-like wake rolls it
   // back, making the state recognizable without moving or shrinking the Orb.
-  let inkAxis = normalize(vec3f(0.84, -0.22, 0.49));
-  let inkCoordinate = dot(direction, inkAxis);
-  let inkPhase = inkCoordinate * 5.4 - lifeTime * 1.72;
-  let inkTangent = inkAxis - direction * inkCoordinate;
-  let calligraphyCurrent = (
-    inkTangent * cos(inkPhase) * 0.068 +
-    direction * (
-      sin(inkPhase) * 0.054 +
-      sin(inkCoordinate * 9.6 - lifeTime * 2.34 + 0.7) * 0.018
-    )
-  ) * calligraphy;
+  if (calligraphy > 0.0) {
+    let inkAxis = normalize(vec3f(0.84, -0.22, 0.49));
+    let inkCoordinate = dot(direction, inkAxis);
+    let inkPhase = inkCoordinate * 5.4 - lifeTime * 1.72;
+    let inkTangent = inkAxis - direction * inkCoordinate;
+    let calligraphyCurrent = (
+      inkTangent * cos(inkPhase) * 0.068 +
+      direction * (
+        sin(inkPhase) * 0.054 +
+        sin(inkCoordinate * 9.6 - lifeTime * 2.34 + 0.7) * 0.018
+      )
+    ) * calligraphy;
+    current += calligraphyCurrent;
+  }
 
-  livingForm += restingCurrent + listeningCurrent + behaviorRipple +
-    receivingUndertow + makingCurrent + speakingCurrent + settlingCurrent +
-    connectedCurrent + calligraphyCurrent;
+  livingForm += current;
   livingForm *= vec3f(
     1.0 - receiving * 0.035 + speaking * sin(lifeTime * 3.15) * 0.028 +
       calligraphy * sin(lifeTime * 1.08) * 0.052,
@@ -389,6 +415,9 @@ fn deformOrb(
       calligraphy * sin(lifeTime * 1.08 + 1.3) * 0.026,
   );
 
+  if (reaction == 0.0) {
+    return livingForm;
+  }
   let recoil = clamp(-reaction, 0.0, 1.0);
   let celebration = clamp(reaction, 0.0, 1.0);
   let tremor = vec3f(
@@ -416,6 +445,7 @@ fn deformOrb(
 
 fn deformOrbNormal(
   position: vec3f,
+  center: vec3f,
   time: f32,
   vitality: f32,
   transition: f32,
@@ -434,9 +464,6 @@ fn deformOrbNormal(
   let epsilon = 0.006;
   let tangentPosition = normalize(direction + tangent * epsilon) * radius;
   let bitangentPosition = normalize(direction + bitangent * epsilon) * radius;
-  let center = deformOrb(
-    position, time, vitality, transition, form, reaction, reactionPhase,
-  );
   let tangentSample = deformOrb(
     tangentPosition,
     time,
@@ -474,6 +501,7 @@ fn deformOrbNormal(
   );
   let deformedNormal = deformOrbNormal(
     position,
+    deformedPosition,
     params.time,
     params.vitality,
     params.transition,

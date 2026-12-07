@@ -1,18 +1,16 @@
-import type { Effect, Geometry, Gpu, Surface, Target, Texture } from "vgpu";
+import type { Geometry, Gpu, Surface, Target, Texture } from "vgpu";
 import {
   draw,
-  effect,
   frame,
   geometry,
   init,
   sampler,
   storage,
   surface,
-  target,
 } from "vgpu";
 import { box, cylinder, perspectiveCamera, torus } from "vgpu/scene";
 
-import presentWgsl from "@/features/presence/runtime/hero-fractal-present.wgsl";
+import { createMultisampledCanvasTarget } from "@/lib/webgpu-canvas-target";
 import type {
   JanggiGameState,
   JanggiGridPoint,
@@ -182,7 +180,6 @@ export function createJanggiRenderer({
   let pieceStateBuffer: ReturnType<typeof storage> | undefined;
   let glyphAtlas: Texture | undefined;
   let glyphSampler: GPUSampler | undefined;
-  let present: Effect | undefined;
   let resizeObserver: ResizeObserver | undefined;
   let visibilityObserver: IntersectionObserver | undefined;
   let frameId = 0;
@@ -199,6 +196,7 @@ export function createJanggiRenderer({
   let lastReportedMove: JanggiMove | null = null;
   let lastReportedCameraFocus = -1;
   let lastReportedMoveProgress = -1;
+  let lastReportedMoveState: JanggiMoveState | undefined;
   const epoch = performance.now();
   const pieceIndexById = new Map(
     initialGame.pieces.map((piece) => [piece.id, piece.index]),
@@ -295,7 +293,7 @@ export function createJanggiRenderer({
 
   const render = (time: number) => {
     frameId = 0;
-    if (disposed || !gpu || !output || !scene || !present || !canRender()) return;
+    if (disposed || !gpu || !output || !scene || !canRender()) return;
     if (needsResize) resize(output, scene);
     visualStateFor(time);
     const camera = cameraFor(
@@ -333,9 +331,7 @@ export function createJanggiRenderer({
     )
       return;
     const currentGpu = gpu;
-    const currentOutput = output;
     const currentScene = scene;
-    const currentPresent = present;
     boardBaseDraw.set({
       params: { ...params, capturedPieceIndex, part: 1 },
       pieceStates: pieceStateBuffer,
@@ -356,7 +352,6 @@ export function createJanggiRenderer({
       glyphAtlas,
       glyphSampler,
     });
-    currentPresent.set({ sceneTexture: currentScene });
     frame(currentGpu, (currentFrame) => {
       currentFrame.pass(
         { target: currentScene, clear: [0, 0, 0, 0] },
@@ -367,19 +362,25 @@ export function createJanggiRenderer({
           pass.draw(pieceRingsDraw);
         },
       );
-      currentFrame.pass(
-        { target: currentOutput, clear: [0, 0, 0, 0] },
-        (pass) => pass.draw(currentPresent),
-      );
     });
+    // The GPU animates every frame. React only needs the start/end of a
+    // committed move and the camera projection while hit targets are usable.
+    const moveSettled = moveProgress === 1;
+    const hasHitTargets =
+      game.turn === "cho" &&
+      game.status !== "checkmate" &&
+      (moveState !== "moved" || moveSettled);
+    const projectionChanged =
+      Math.abs(cameraFocus - lastReportedCameraFocus) > 0.002 ||
+      (cameraFocus === 0 && lastReportedCameraFocus !== 0);
     if (
       onVisualState &&
-      (activeMove !== lastReportedMove ||
-        Math.abs(cameraFocus - lastReportedCameraFocus) > 0.002 ||
-        Math.abs(moveProgress - lastReportedMoveProgress) > 0.002 ||
-        (cameraFocus === 0 && lastReportedCameraFocus !== 0) ||
-        (moveProgress === 1 && lastReportedMoveProgress !== 1))
+      (moveState !== lastReportedMoveState ||
+        activeMove !== lastReportedMove ||
+        (moveSettled && lastReportedMoveProgress !== 1) ||
+        (hasHitTargets && projectionChanged))
     ) {
+      lastReportedMoveState = moveState;
       lastReportedMove = activeMove;
       lastReportedCameraFocus = cameraFocus;
       lastReportedMoveProgress = moveProgress;
@@ -433,14 +434,7 @@ export function createJanggiRenderer({
       autoResize: false,
       label: "masil-janggi-output",
     });
-    scene = target(gpu, {
-      size: output.size,
-      format: output.format,
-      depth: true,
-      msaa: 4,
-      clearColor: [0, 0, 0, 0],
-      label: "masil-janggi-scene",
-    });
+    scene = createMultisampledCanvasTarget(gpu, output, "masil-janggi-scene");
     boardGeometry = geometry(gpu, box({ size: 1 }));
     pieceGeometry = geometry(
       gpu,
@@ -500,21 +494,14 @@ export function createJanggiRenderer({
       blend: "premultiplied",
       label: "masil-janggi-piece-rings",
     });
-    present = effect(gpu, presentWgsl, {
-      label: "masil-janggi-present",
-    });
-    [glyphAtlas] = await Promise.all([
-      createJanggiGlyphAtlas(gpu, initialGame.pieces),
+    glyphAtlas = createJanggiGlyphAtlas(gpu, initialGame.pieces);
+    await Promise.all([
       boardBaseDrawRef.compile(scene),
       boardDrawRef.compile(scene),
       piecesDrawRef.compile(scene),
       pieceRingsDrawRef.compile(scene),
-      present.compile({ colors: [output.format] }),
     ]);
-    if (disposed) {
-      glyphAtlas.destroy();
-      return;
-    }
+    if (disposed) return;
     initialized = true;
     window.addEventListener("resize", requestResize);
     resizeObserver = new ResizeObserver(requestResize);
